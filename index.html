@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111f23">
+  <meta name="description" content="Open source fictional payroll workflow demo.">
+  <title>Payroll Studio | PMS demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Payroll Studio home"><span class="mark" aria-hidden="true">P<span></span></span><span>Payroll<span class="brand-accent">Studio</span><small>MANAGEMENT SYSTEM</small></span></a>
+    <div class="workspace"><span class="workspace-icon" aria-hidden="true">◫</span><span>Example Works<small>Fictional company</small></span><span aria-hidden="true">⌄</span></div>
+    <nav aria-label="Main navigation"><p>WORKSPACE</p><button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">▦</span> Overview</button><button type="button" data-view="employees"><span aria-hidden="true">♙</span> Demo employees</button><button type="button" data-view="runs"><span aria-hidden="true">◷</span> Pay periods</button><button type="button" data-view="guide"><span aria-hidden="true">◎</span> Calculation guide</button></nav>
+    <div class="side-footer"><span class="live-dot"></span> Local demo mode <p>Data stays in this browser. No real payroll or payments.</p><button id="reset" type="button">↺ &nbsp; Reset demo data</button></div>
+  </aside>
+  <main id="main">
+    <header class="topbar"><span class="crumb">Workspace <span>/</span> <strong id="breadcrumb">Overview</strong></span><span class="demo-badge"><span class="live-dot"></span> SYNTHETIC DATA ONLY</span></header>
+    <div class="content">
+      <section id="overview" class="view" aria-labelledby="page-title">
+        <div class="page-head"><div><p class="eyebrow">PMS / PAYROLL WORKSPACE</p><h1 id="page-title">Payroll overview</h1><p>Review sample compensation and simulate a payroll approval.</p></div><label class="period-label">Pay period<select id="period" aria-label="Pay period"></select></label></div>
+        <div class="notice"><span aria-hidden="true">ⓘ</span><p><strong>Demo only.</strong> Fictional employee data and arbitrary deductions. No real tax calculations, payroll advice or payments.</p></div>
+        <div id="metrics" class="metrics" aria-label="Selected period totals"></div>
+        <div class="overview-grid">
+          <section class="panel composition" aria-labelledby="composition-title"><div class="panel-heading"><div><p class="eyebrow">DISTRIBUTION</p><h2 id="composition-title">Gross pay breakdown</h2></div><span class="subtle-badge">Sample USD</span></div><div id="breakdown"></div></section>
+          <section class="panel workflow" aria-labelledby="workflow-title"><div class="panel-heading"><div><p class="eyebrow">WORKFLOW</p><h2 id="workflow-title">Run status</h2></div><span id="run-badge"></span></div><div id="workflow"></div></section>
+        </div>
+        <section class="panel" aria-labelledby="ledger-title"><div class="panel-heading ledger-head"><div><p class="eyebrow">PAY REGISTER</p><h2 id="ledger-title">Employee compensation</h2><p>Click Edit to adjust fictional draft values.</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search demo employees" aria-label="Search demo employees"></label></div><div id="ledger" class="table-wrap"></div></section>
+      </section>
+      <section id="employees" class="view" hidden aria-labelledby="emp-title"><div class="page-head"><div><p class="eyebrow">DIRECTORY</p><h1 id="emp-title">Demo employees</h1><p>Six fixed synthetic employee records. Never enter personal information.</p></div></div><div id="directory" class="directory"></div></section>
+      <section id="runs" class="view" hidden aria-labelledby="runs-title"><div class="page-head"><div><p class="eyebrow">PAYROLL HISTORY</p><h1 id="runs-title">Pay periods</h1><p>Select a period to inspect its sample history and totals.</p></div></div><div id="history" class="panel table-wrap"></div><div id="events" class="panel"></div></section>
+      <section id="guide" class="view" hidden aria-labelledby="guide-title"><div class="page-head"><div><p class="eyebrow">TRANSPARENCY</p><h1 id="guide-title">Calculation guide</h1><p>Inspect each step of our integer-cent example, not a legal or tax formula.</p></div></div><section class="panel guide"><h2>How the sample payroll is calculated</h2><ol><li><strong>Gross pay:</strong> base + allowance + bonus.</li><li><strong>Sample proportional deduction:</strong> 7.25% of gross, rounded half-up to the nearest cent. This percentage is arbitrary.</li><li><strong>Sample fixed deduction:</strong> $12.50 or remaining gross after the proportional deduction, whichever is smaller. This amount is arbitrary.</li><li><strong>Net pay:</strong> gross − sample proportional deduction − sample fixed deduction.</li></ol><h3>Worked example</h3><p>$4,800.00 base + $350.00 allowance + $120.00 bonus = <strong>$5,270.00 gross.</strong></p><p>$382.08 sample proportional deduction + $12.50 fixed deduction = $394.58 total deductions; net pay is <strong>$4,875.42.</strong></p><p>All amounts use integer cents internally. No jurisdiction, tax rules, employment law, bank account information or payment integrations are represented.</p></section></section>
+      <footer>Payroll Studio · Open-source educational demo · <a href="https://github.com/Vikram-Pagadala/payroll-management-system">Source &amp; contributions ↗</a></footer>
+    </div>
+  </main>
+  <dialog id="edit-dialog"><form id="edit-form"><div class="dialog-head"><div><p class="eyebrow">SAMPLE PAY COMPONENTS</p><h2 id="edit-title">Edit employee</h2></div><button type="button" class="close-dialog" id="cancel-x" aria-label="Close">×</button></div><p>Use fictional amounts only (sample USD).</p><label>Base pay<input id="base" inputmode="decimal" required></label><label>Allowance<input id="allowance" inputmode="decimal" required></label><label>Bonus<input id="bonus" inputmode="decimal" required></label><p id="form-error" role="alert" class="error"></p><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary" type="submit">Save demo values</button></div></form></dialog>
+  <p id="toast" role="status" aria-live="polite" class="toast" hidden></p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
