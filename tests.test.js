@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initialState, loadState, getRun, parseCents, calculate, totals, updateEmployee, transition, changePeriod, MAX_CENTS } from "./model.js";
+import { initialState, loadState, getRun, parseCents, calculate, totals, updateEmployee, transition, changePeriod, MAX_CENTS, departmentTotals, compareRuns, demoStatement, exportRegister, runEvents } from "./model.js";
 import { readFileSync } from "node:fs";
 test("cent parsing is exact and rejects negative, scientific, fractional-cent or too-large input",()=>{
   assert.equal(parseCents("0.01"),1);
@@ -94,14 +94,15 @@ test("entry module executes and wires core demo actions through a simulated DOM"
   }
   const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(match=>[match[1],new Element(match[1])]));
-  const views=["overview","employees","runs","guide"].map(id=>elements.get(id));
+  const views=["overview","employees","runs","guide","statements","comparison","departments","audit"].map(id=>elements.get(id));
   const nav=views.map(view=>Object.assign(new Element("nav-"+view.id),{dataset:{view:view.id}}));
   const brand=new Element("brand");
+  let downloaded;
   let persisted=null;
   const realTimeout=globalThis.setTimeout, realClear=globalThis.clearTimeout;
   const originals=Object.fromEntries(["document","localStorage","window"].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
   const put=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
-  put("document",{getElementById:id=>elements.get(id),querySelector:()=>brand,querySelectorAll:selector=>selector===".view"?views:nav});
+  put("document",{getElementById:id=>elements.get(id),querySelector:()=>brand,querySelectorAll:selector=>selector===".view"?views:nav,body:{appendChild(){}},createElement:()=>({click(){downloaded=this;},remove(){}})});
   put("localStorage",{getItem:()=>persisted,setItem:(_,value)=>{persisted=value;}});
   put("window",{confirm:()=>true});
   globalThis.setTimeout=()=>0; globalThis.clearTimeout=()=>{};
@@ -135,6 +136,27 @@ test("entry module executes and wires core demo actions through a simulated DOM"
     assert.equal($("period").value,"2027-01");
     nav.find(n=>n.dataset.view==="employees").emit("click");
     assert.match($("directory").innerHTML,/Jordan Placeholder/);
+    assert.match($("directory").innerHTML,/SYN-OPS/);
+    click("quick-actions",{quick:"statements"});
+    assert.match($("statement-output").innerHTML,/Avery Example/);
+    $("statement-employee").value="DEMO-106"; $("statement-employee").emit("change");
+    assert.match($("statement-output").innerHTML,/Taylor Mock/);
+    click("quick-actions",{quick:"comparison"});
+    assert.match($("variance-table").innerHTML,/Gross Δ/);
+    $("changed-only").checked=true; $("changed-only").emit("change");
+    assert.match($("variance-summary").innerHTML,/Net variance/);
+    click("quick-actions",{quick:"departments"});
+    assert.match($("department-summary").innerHTML,/Engineering/);
+    click("quick-actions",{quick:"audit"});
+    $("event-filter").value="approval"; $("event-filter").emit("change");
+    assert.match($("audit-table").innerHTML,/Demo approval recorded/);
+    assert.doesNotMatch($("audit-table").innerHTML,/Updated pay components/);
+    click("quick-actions",{quick:"export"});
+    assert.equal(downloaded.download,"fictional-payroll-2027-01.csv");
+    const downloadedCSV=await (await fetch(downloaded.href)).text();
+    assert.match(downloadedCSV,/demo_employee_id/);
+    assert.match(downloadedCSV,/Avery Example/);
+    URL.revokeObjectURL(downloaded.href);
     $("reset").emit("click");
     assert.equal($("period").value,"2026-12");
     assert.match($("ledger").innerHTML,/\$4,800.00/);
@@ -145,4 +167,41 @@ test("entry module executes and wires core demo actions through a simulated DOM"
     }
     globalThis.setTimeout=realTimeout; globalThis.clearTimeout=realClear;
   }
+});
+
+test("department reporting sums exact rounded employee totals",()=>{
+  const run=getRun(initialState()), groups=departmentTotals(run);
+  assert.equal(groups.length,3);
+  assert.equal(groups.reduce((n,g)=>n+g.employees,0),run.rows.length);
+  for(const key of ["gross","deduction","net"]) assert.equal(groups.reduce((sum,g)=>sum+g[key],0),totals(run.rows)[key]);
+});
+test("period comparison preserves signed cent deltas and totals",()=>{
+  const state=initialState(), current=getRun(state), baseline=state.runs[0];
+  const report=compareRuns(current,baseline);
+  assert.equal(report.records.length,6);
+  assert.deepEqual(report.records.find(r=>r.id==="DEMO-104").delta,{gross:0,deduction:0,net:0});
+  assert.equal(report.delta.gross,totals(current.rows).gross-totals(baseline.rows).gross);
+  assert.equal(report.delta.net,report.delta.gross-report.delta.deduction);
+  const reversed=compareRuns(baseline,current);
+  assert.equal(reversed.delta.net,-report.delta.net);
+});
+test("sample statement and register CSV use calculated cents, never actual pay data",()=>{
+  const run=getRun(initialState()), statement=demoStatement(run,"DEMO-101"), csv=exportRegister(run);
+  assert.equal(statement.employee.name,"Avery Example");
+  assert.equal(statement.gross,527000);
+  assert.equal(statement.net,487542);
+  assert.throws(()=>demoStatement(run,"unknown"));
+  assert.equal(csv.trim().split("\r\n").length,7);
+  assert.match(csv,/gross_cents,sample_percentage_cents,sample_fixed_cents,deduction_cents,net_cents/);
+  assert.match(csv,/"527000","38208","1250","39458","487542"/);
+});
+test("event log filters demo history across periods without inventing timestamps",()=>{
+  let state=initialState();
+  state=updateEmployee(state,"DEMO-101",{base:100,allowance:0,bonus:0});
+  state=transition(state,"review");
+  state=transition(state,"reopen");
+  assert.equal(runEvents(state,"edit").length,1);
+  assert.equal(runEvents(state,"reopen").length,1);
+  assert.equal(runEvents(state,"approval").length,1);
+  assert.ok(runEvents(state,"all").every(event=>event.sequence>0));
 });

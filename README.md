@@ -1,16 +1,27 @@
-# Payroll Studio · Payroll Management System
+# PayLedger · Payroll Management System
+
+![PayLedger logo](logo.svg)
 
 A responsive, dependency-free, open-source learning demo for fictional payroll workflows. Explore a compensation register, sample pay calculations and a review/approval state machine. **Not payroll software**: no real people, salary records, tax rules, legal advice, payments, authentication or server-side storage.
 
 [Open the demo](https://vikram-pagadala.github.io/payroll-management-system/) · [Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions) · [Report a bug](https://github.com/Vikram-Pagadala/payroll-management-system/issues)
 
-## Features
+## Ten implemented workflows
 
-- Three independent fictional pay periods (November and December 2026, January 2027); six fixed fictional employees.
-- Gross pay, arbitrary example deductions and net pay calculated in integer cents; component breakdown and filterable register.
-- Edit fictional sample amounts while a run is in draft; review, reopen, or approve demo runs. Approved runs are locked in this interface.
-- Local browser persistence for demo edits, status and event history; reset to the deterministic sample data.
-- Keyboard-accessible navigation, form labels, responsive layout and no external scripts or runtime dependencies.
+| Workflow | What actually works |
+| --- | --- |
+| Pay register | Search fixed synthetic records and filter by department. |
+| Employee directory | View fictional names, demo IDs, roles, grade and cost-center codes. |
+| Edit draft values | Adjust base, allowance and bonus in integer cents with validation. |
+| Review and approve | Review, reopen and simulate approval; approved runs lock in this UI. |
+| Pay periods | Select three independent sample periods; inspect their local history and balances. |
+| Sample statements | Inspect per-employee gross, each illustrative deduction and net in the selected period. Not genuine pay records. |
+| Period comparison | Compare two different sample periods, showing signed exact-cent gross, deduction and net changes; filter changed rows. |
+| Department reports | Review headcount and gross/deduction/net totals aggregated from individual rows. |
+| Demo event log | Filter local event history by setup, edit, review, approval and reopening. Sequence numbers are per period, not secure audit timestamps. |
+| Export register | Download the selected period's synthetic CSV with explicit integer-cent column names; no server or payments. |
+
+Secondary controls include the calculation guide, selected-period breakdown and totals, local browser persistence and reset. All values are fictional, and no site or runtime dependencies or third-party scripts are needed. The three sample months have different bonus fixtures so variance reporting can be explored immediately.
 
 ## Run locally
 
@@ -29,7 +40,9 @@ Open http://localhost:8000. Use a static server instead of opening the file dire
 2. Check the gross, sample deductions and net totals.
 3. Mark the run reviewed, then return it to draft or approve the example.
 4. Open Pay periods, switch periods, and inspect the local event history.
-5. Reload to see local persistence or reset demo data.
+5. Explore sample statements, period comparisons, department reports and the filtered event log.
+6. Export the selected fictional register as a CSV in integer cents.
+7. Reload to see local persistence or reset demo data.
 
 ### Integer-cent model
 
@@ -47,10 +60,10 @@ index.html + styles.css
         tests.test.js ── Node test runner
 ```
 
-Tests cover the numerical model, corrupt storage, record isolation, state transitions, static entry references and entry-module event wiring using a simulated DOM. Layout and focus behavior still need a real browser check. No production security, legal compliance, payroll accuracy or payment behavior is claimed. Browser storage is not an authoritative audit record and may be modified or cleared; shared devices can see it. Never enter actual employee information.
+Tests cover the numerical model, corrupt storage, record isolation, state transitions, department and variance reconciliation, statement details, CSV contents, event categories, static entry references and entry-module event wiring using a simulated DOM. Layout and focus behavior still need a real browser check. No production security, legal compliance, payroll accuracy or payment behavior is claimed. Browser storage is not an authoritative audit record and may be modified or cleared; shared devices can see it. Never enter actual employee information.
 
 ## Contribute
 
-Ideas, feedback and feature discussions are welcome through [GitHub Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions). Please report reproducible bugs via [Issues](https://github.com/Vikram-Pagadala/payroll-management-system/issues). Potential future improvements include clearer calculation examples, accessibility evaluation, additional synthetic fixtures or automated browser tests. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas, feedback and feature discussions are welcome through [GitHub Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions). Please report reproducible bugs via [Issues](https://github.com/Vikram-Pagadala/payroll-management-system/issues). Proposed (not implemented) enhancements include automated real-browser tests, richer accessibility evaluation and additional fictional fixture scenarios. Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT © 2026 Vikram Pagadala

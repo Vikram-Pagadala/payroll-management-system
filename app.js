@@ -1,4 +1,4 @@
-import { STORAGE_KEY, PERIODS, COMPONENTS, initialState, loadState, getRun, changePeriod, updateEmployee, transition, calculate, totals, money, parseCents } from "./model.js";
+import { STORAGE_KEY, PERIODS, COMPONENTS, initialState, loadState, getRun, changePeriod, updateEmployee, transition, calculate, totals, money, parseCents, departmentTotals, compareRuns, demoStatement, exportRegister, runEvents } from "./model.js";
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
@@ -9,7 +9,7 @@ catch { state = initialState(); storageAvailable = false; }
 let activeView = "overview";
 let editId;
 let toastTimer;
-const labels = { overview:"Overview", employees:"Demo employees", runs:"Pay periods", guide:"Calculation guide" };
+const labels = { overview:"Overview", employees:"Demo employees", runs:"Pay periods", statements:"Sample statements", comparison:"Period comparison", departments:"Department reports", audit:"Demo event log", guide:"Calculation guide" };
 const capitalize = text => text[0].toUpperCase() + text.slice(1);
 const statusBadge = status => `<span class="status ${status}">${capitalize(status)}</span>`;
 const employeeCell = row => `<div class="emp-cell"><span class="avatar" aria-hidden="true">${escape(row.initials)}</span><div><strong>${escape(row.name)}</strong><small>${escape(row.id)} · ${escape(row.team)}</small></div></div>`;
@@ -39,7 +39,8 @@ function switchView(view) {
 function renderLedger() {
   const run = getRun(state);
   const query = $("search").value.trim().toLowerCase();
-  const rows = run.rows.filter(row => [row.name,row.team,row.id,row.role].some(value => value.toLowerCase().includes(query)));
+  const team = $("team-filter").value || "all";
+  const rows = run.rows.filter(row => (team === "all" || row.team === team) && [row.name,row.team,row.id,row.role].some(value => value.toLowerCase().includes(query)));
   $("ledger").innerHTML = `<table><thead><tr><th scope="col">Employee</th><th scope="col" class="num">Base</th><th scope="col" class="num">Allowance</th><th scope="col" class="num">Bonus</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Demo deductions</th><th scope="col" class="num">Net pay</th><th scope="col">Action</th></tr></thead><tbody>${rows.map(row => {
     const pay = calculate(row);
     return `<tr><td>${employeeCell(row)}</td><td class="num">${money(row.base)}</td><td class="num">${money(row.allowance)}</td><td class="num">${money(row.bonus)}</td><td class="num">${money(pay.gross)}</td><td class="num" title="Sample percentage: ${money(pay.percentage)}; sample fixed: ${money(pay.fixed)}">${money(pay.deduction)}</td><td class="num net">${money(pay.net)}</td><td>${run.status === "draft" ? `<button class="small-btn" data-edit="${row.id}" aria-label="Edit ${escape(row.name)}">Edit</button>` : "Locked"}</td></tr>`;
@@ -71,7 +72,7 @@ function renderOverview() {
   renderLedger();
 }
 function renderDirectory() {
-  $("directory").innerHTML = getRun(state).rows.map(row => `<article class="panel"><span class="avatar" aria-hidden="true">${escape(row.initials)}</span><h2>${escape(row.name)}</h2><p>${escape(row.id)} · ${escape(row.role)}</p><span class="subtle-badge">${escape(row.team)}</span></article>`).join("");
+  $("directory").innerHTML = getRun(state).rows.map(row => `<article class="panel"><span class="avatar" aria-hidden="true">${escape(row.initials)}</span><h2>${escape(row.name)}</h2><p>${escape(row.id)} · ${escape(row.role)}</p><p>${escape(row.grade)} · Cost center ${escape(row.costCenter)} · Sample monthly pay</p><span class="subtle-badge">${escape(row.team)}</span></article>`).join("");
 }
 function renderRuns() {
   $("history").innerHTML = `<table><thead><tr><th scope="col">Demo period</th><th scope="col">Status</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Deductions</th><th scope="col" class="num">Net</th><th scope="col">Action</th></tr></thead><tbody>${state.runs.map(run => {
@@ -82,10 +83,60 @@ function renderRuns() {
   const run = getRun(state);
   $("events").innerHTML = `<h2>${PERIODS.find(p=>p.id===run.period).label}: sample run history</h2><ol>${run.history.map(event=>`<li>${escape(event)}</li>`).join("")}</ol>`;
 }
+function periodName(id) { return PERIODS.find(period=>period.id===id).label; }
+function renderStatement() {
+  const run=getRun(state);
+  const select=$("statement-employee");
+  const previous=select.value;
+  select.innerHTML=run.rows.map(row=>`<option value="${row.id}">${escape(row.name)} · ${row.id}</option>`).join("");
+  select.value=run.rows.some(row=>row.id===previous)?previous:run.rows[0].id;
+  const item=demoStatement(run,select.value);
+  $("statement-output").innerHTML=`<div class="panel-heading"><div><p class="eyebrow">SAMPLE / ${periodName(item.period)}</p><h2>${escape(item.employee.name)}</h2><p>${item.employee.id} · ${escape(item.employee.team)} · ${escape(item.employee.role)}</p><p>${escape(item.employee.grade)} · ${escape(item.employee.costCenter)} · Sample monthly pay</p></div>${statusBadge(item.status)}</div><div class="notice"><span aria-hidden="true">ⓘ</span><p>Illustrative values only. Not a payroll document, tax calculation, or proof of income.</p></div><dl><dt>Base</dt><dd>${money(item.employee.base)}</dd><dt>Allowance</dt><dd>${money(item.employee.allowance)}</dd><dt>Bonus</dt><dd>${money(item.employee.bonus)}</dd><dt><strong>Gross</strong></dt><dd>${money(item.gross)}</dd><dt>Arbitrary 7.25% sample deduction</dt><dd>${money(item.percentage)}</dd><dt>Arbitrary capped fixed deduction</dt><dd>${money(item.fixed)}</dd><dt>Total sample deductions</dt><dd>${money(item.deduction)}</dd><dt class="statement-net">Sample net</dt><dd class="statement-net">${money(item.net)}</dd></dl>`;
+}
+function deltaText(value) { return (value>0?"+":"")+money(value); }
+function deltaClass(value) { return value<0?"delta-negative":value>0?"delta-positive":""; }
+function renderComparison() {
+  const current=getRun(state);
+  const select=$("baseline");
+  const old=select.value;
+  const choices=PERIODS.filter(period=>period.id!==current.period);
+  select.innerHTML=choices.map(period=>`<option value="${period.id}">${period.label}</option>`).join("");
+  select.value=choices.some(period=>period.id===old)?old:choices[0].id;
+  const baseline=state.runs.find(run=>run.period===select.value);
+  const result=compareRuns(current,baseline);
+  $("compare-caption").textContent=periodName(current.period)+" vs "+periodName(baseline.period);
+  $("variance-summary").innerHTML=["gross","deduction","net"].map(key=>`<article class="metric"><div class="metric-label">${capitalize(key)} variance</div><strong class="${deltaClass(result.delta[key])}">${deltaText(result.delta[key])}</strong><small>Current − reference</small></article>`).join("");
+  const records=result.records.filter(row=>!$("changed-only").checked||Object.values(row.delta).some(value=>value!==0));
+  $("variance-table").innerHTML=`<table><thead><tr><th scope="col">Fictional employee</th><th scope="col" class="num">Reference gross</th><th scope="col" class="num">Current gross</th><th scope="col" class="num">Gross Δ</th><th scope="col" class="num">Deduction Δ</th><th scope="col" class="num">Net Δ</th></tr></thead><tbody>${records.map(row=>`<tr><td>${escape(row.name)}<br><small>${row.id} · ${escape(row.team)}</small></td><td class="num">${money(row.baseline.gross)}</td><td class="num">${money(row.current.gross)}</td>${["gross","deduction","net"].map(key=>`<td class="num ${deltaClass(row.delta[key])}">${deltaText(row.delta[key])}</td>`).join("")}</tr>`).join("")||'<tr><td colspan="6">No changed sample rows.</td></tr>'}</tbody></table>`;
+}
+function renderDepartments() {
+  const run=getRun(state), groups=departmentTotals(run), sum=totals(run.rows);
+  $("department-summary").innerHTML=`<div class="panel-heading"><div><p class="eyebrow">${periodName(run.period)}</p><h2>Gross by department</h2></div>${statusBadge(run.status)}</div>${groups.map(group=>`<div class="department-bar"><span>${escape(group.team)}</span><div class="bar" role="img" aria-label="${escape(group.team)} gross: ${money(group.gross)}"><span class="legend-color-0" style="width:${sum.gross ? group.gross/sum.gross*100:0}%"></span></div><strong>${money(group.gross)}</strong></div>`).join("")}<div class="table-wrap"><table><thead><tr><th scope="col">Department</th><th scope="col" class="num">Employees</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Sample deductions</th><th scope="col" class="num">Net</th></tr></thead><tbody>${groups.map(group=>`<tr><td>${escape(group.team)}</td><td class="num">${group.employees}</td><td class="num">${money(group.gross)}</td><td class="num">${money(group.deduction)}</td><td class="num net">${money(group.net)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderAudit() {
+  const events=runEvents(state,$("event-filter").value||"all");
+  $("audit-table").innerHTML=`<table><thead><tr><th scope="col">Demo period</th><th scope="col">Local sequence</th><th scope="col">Type</th><th scope="col">Event</th></tr></thead><tbody>${events.map(event=>`<tr><td>${periodName(event.period)}</td><td>#${event.sequence}</td><td><span class="subtle-badge">${capitalize(event.category)}</span></td><td>${escape(event.text)}</td></tr>`).join("")||'<tr><td colspan="4">No events match this type.</td></tr>'}</tbody></table>`;
+}
+function downloadRegister() {
+  const run=getRun(state);
+  const file=new Blob([exportRegister(run)],{type:"text/csv;charset=utf-8"});
+  const link=document.createElement("a");
+  const url=URL.createObjectURL(file);
+  link.href=url; link.download="fictional-payroll-"+run.period+".csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("Downloaded synthetic register in integer cents.");
+}
 function render() {
   if (activeView === "overview") renderOverview();
   if (activeView === "employees") renderDirectory();
   if (activeView === "runs") renderRuns();
+  if (activeView === "statements") renderStatement();
+  if (activeView === "comparison") renderComparison();
+  if (activeView === "departments") renderDepartments();
+  if (activeView === "audit") renderAudit();
 }
 function openEditor(id) {
   const run = getRun(state);
@@ -100,6 +151,27 @@ function openEditor(id) {
 $("period").innerHTML = PERIODS.map(period=>`<option value="${period.id}">${period.label}</option>`).join("");
 $("period").addEventListener("change", event => { state = changePeriod(state,event.target.value); save(); render(); });
 $("search").addEventListener("input",renderLedger);
+$("team-filter").addEventListener("change",renderLedger);
+$("statement-employee").addEventListener("change",renderStatement);
+$("baseline").addEventListener("change",renderComparison);
+$("changed-only").addEventListener("change",renderComparison);
+$("event-filter").addEventListener("change",renderAudit);
+$("quick-actions").addEventListener("click", event=>{
+  const button=event.target.closest("[data-quick]");
+  if(!button) return;
+  const action=button.dataset.quick;
+  if(action==="export") { downloadRegister(); return; }
+  if(action==="register") { switchView("overview"); $("search").focus?.(); $("ledger").scrollIntoView?.({block:"center"}); return; }
+  if(action==="approval") { switchView("overview"); $("workflow").scrollIntoView?.({block:"center"}); return; }
+  if(action==="edit") {
+    switchView("overview");
+    const run=getRun(state);
+    if(run.status==="draft") openEditor(run.rows[0].id);
+    else toast("This period is locked. Choose a draft period to edit demo values.");
+    return;
+  }
+  switchView(action);
+});
 $("ledger").addEventListener("click", event=>{ const button=event.target.closest("[data-edit]"); if (button) openEditor(button.dataset.edit); });
 $("workflow").addEventListener("click", event=>{
   const button=event.target.closest("[data-action]");
@@ -123,7 +195,7 @@ $("edit-form").addEventListener("submit",event=>{
 });
 $("reset").addEventListener("click",()=>{
   if (!window.confirm("Reset all fictional payroll records and approval history in this browser?")) return;
-  state=initialState(); save(); $("search").value=""; switchView("overview"); toast("Demo data reset.");
+  state=initialState(); save(); $("search").value=""; $("team-filter").value="all"; $("event-filter").value="all"; $("changed-only").checked=false; switchView("overview"); toast("Demo data reset.");
 });
 switchView("overview");
 if (!storageAvailable) toast("Temporary demo session.");

@@ -7,12 +7,12 @@ export const PERIODS = Object.freeze([
   { id: "2027-01", label: "January 2027", start: "2027-01-01", end: "2027-01-31" },
 ]);
 const employees = [
-  { id: "DEMO-101", name: "Avery Example", initials: "AE", team: "Engineering", role: "Data engineer", base: 480000, allowance: 35000, bonus: 12000 },
-  { id: "DEMO-102", name: "Morgan Sample", initials: "MS", team: "Operations", role: "Operations analyst", base: 375000, allowance: 25000, bonus: 8000 },
-  { id: "DEMO-103", name: "Casey Demo", initials: "CD", team: "Engineering", role: "Platform engineer", base: 520000, allowance: 40000, bonus: 15000 },
-  { id: "DEMO-104", name: "Riley Fiction", initials: "RF", team: "Finance", role: "Reporting analyst", base: 410000, allowance: 30000, bonus: 0 },
-  { id: "DEMO-105", name: "Jordan Placeholder", initials: "JP", team: "Operations", role: "Support lead", base: 395000, allowance: 20000, bonus: 6000 },
-  { id: "DEMO-106", name: "Taylor Mock", initials: "TM", team: "Finance", role: "Data analyst", base: 425000, allowance: 32000, bonus: 10000 },
+  { id: "DEMO-101", name: "Avery Example", initials: "AE", team: "Engineering", role: "Data engineer", grade: "Demo level 2", costCenter: "SYN-ENG", base: 480000, allowance: 35000, bonus: 12000 },
+  { id: "DEMO-102", name: "Morgan Sample", initials: "MS", team: "Operations", role: "Operations analyst", grade: "Demo level 1", costCenter: "SYN-OPS", base: 375000, allowance: 25000, bonus: 8000 },
+  { id: "DEMO-103", name: "Casey Demo", initials: "CD", team: "Engineering", role: "Platform engineer", grade: "Demo level 3", costCenter: "SYN-ENG", base: 520000, allowance: 40000, bonus: 15000 },
+  { id: "DEMO-104", name: "Riley Fiction", initials: "RF", team: "Finance", role: "Reporting analyst", grade: "Demo level 2", costCenter: "SYN-FIN", base: 410000, allowance: 30000, bonus: 0 },
+  { id: "DEMO-105", name: "Jordan Placeholder", initials: "JP", team: "Operations", role: "Support lead", grade: "Demo level 2", costCenter: "SYN-OPS", base: 395000, allowance: 20000, bonus: 6000 },
+  { id: "DEMO-106", name: "Taylor Mock", initials: "TM", team: "Finance", role: "Data analyst", grade: "Demo level 2", costCenter: "SYN-FIN", base: 425000, allowance: 32000, bonus: 10000 },
 ];
 export const DEMO_RATE_BPS = 725; // Arbitrary sample deduction rate of 7.25%.
 export const DEMO_FIXED_CENTS = 1250;
@@ -47,7 +47,7 @@ export function totals(rows) {
 export function initialState() {
   return { version: 1, selected: "2026-12", runs: PERIODS.map(period => ({
     period: period.id, status: period.id === "2026-11" ? "approved" : "draft",
-    rows: employees.map(e => ({ ...e, bonus: period.id === "2027-01" ? 0 : e.bonus })),
+    rows: employees.map(e => ({ ...e, bonus: period.id === "2027-01" ? 0 : period.id === "2026-11" ? Math.floor(e.bonus / 2) : e.bonus })),
     history: period.id === "2026-11" ? ["Demo period created", "Sample review completed", "Demo approval recorded"] : ["Demo period created"]
   })) };
 }
@@ -98,4 +98,50 @@ export function transition(state, action) {
 }
 export function money(cents) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+}
+
+/** Department aggregation preserves rounded employee-level deductions. */
+export function departmentTotals(run) {
+  const groups = new Map();
+  for (const row of run.rows) {
+    if (!groups.has(row.team)) groups.set(row.team, []);
+    groups.get(row.team).push(row);
+  }
+  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([team,rows])=>({team,employees:rows.length,...totals(rows)}));
+}
+export function compareRuns(current, baseline) {
+  const previous = new Map(baseline.rows.map(row=>[row.id,row]));
+  const records = current.rows.map(row=>{
+    const prior=previous.get(row.id);
+    if(!prior) throw new Error("Missing comparison employee.");
+    const now=calculate(row), then=calculate(prior);
+    return {id:row.id,name:row.name,team:row.team,baseline:then,current:now,delta:{gross:now.gross-then.gross,deduction:now.deduction-then.deduction,net:now.net-then.net}};
+  });
+  const delta=records.reduce((total,row)=>({gross:total.gross+row.delta.gross,deduction:total.deduction+row.delta.deduction,net:total.net+row.delta.net}),{gross:0,deduction:0,net:0});
+  return {records,delta};
+}
+export function demoStatement(run,employeeId) {
+  const row=run.rows.find(employee=>employee.id===employeeId);
+  if(!row) throw new Error("Unknown demo employee.");
+  return {period:run.period,status:run.status,employee:{...row},...calculate(row)};
+}
+/** CSV intentionally contains only fixed synthetic identifiers and integer cents. */
+export function exportRegister(run) {
+  const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
+  const headers=["period","status","demo_employee_id","fictional_name","team","base_cents","allowance_cents","bonus_cents","gross_cents","sample_percentage_cents","sample_fixed_cents","deduction_cents","net_cents"];
+  const rows=run.rows.map(row=>{
+    const p=calculate(row);
+    return [run.period,run.status,row.id,row.name,row.team,row.base,row.allowance,row.bonus,p.gross,p.percentage,p.fixed,p.deduction,p.net].map(escape).join(",");
+  });
+  return [headers.join(","),...rows].join("\r\n")+"\r\n";
+}
+export function eventCategory(event) {
+  if(event.startsWith("Updated pay")) return "edit";
+  if(event.includes("review")) return "review";
+  if(event.includes("approval")) return "approval";
+  if(event.includes("Reopened")) return "reopen";
+  return "setup";
+}
+export function runEvents(state,category="all") {
+  return state.runs.flatMap(run=>run.history.map((text,index)=>({period:run.period,sequence:index+1,category:eventCategory(text),text}))).filter(event=>category==="all"||category===event.category);
 }
