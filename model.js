@@ -1,4 +1,4 @@
-/** Integer-cent arithmetic for fictional payroll examples. Not tax software. */
+/** Integer-cent arithmetic for sample payroll examples. Not tax software. */
 export const STORAGE_KEY = "payroll-studio.demo.v1";
 export const MAX_CENTS = 100_000_000;
 export const PERIODS = Object.freeze([
@@ -128,7 +128,7 @@ export function demoStatement(run,employeeId) {
 /** CSV intentionally contains only fixed synthetic identifiers and integer cents. */
 export function exportRegister(run) {
   const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
-  const headers=["period","status","demo_employee_id","fictional_name","team","base_cents","allowance_cents","bonus_cents","gross_cents","sample_percentage_cents","sample_fixed_cents","deduction_cents","net_cents"];
+  const headers=["period","status","demo_employee_id","sample_name","team","base_cents","allowance_cents","bonus_cents","gross_cents","sample_percentage_cents","sample_fixed_cents","deduction_cents","net_cents"];
   const rows=run.rows.map(row=>{
     const p=calculate(row);
     return [run.period,run.status,row.id,row.name,row.team,row.base,row.allowance,row.bonus,p.gross,p.percentage,p.fixed,p.deduction,p.net].map(escape).join(",");

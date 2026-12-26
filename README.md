@@ -2,7 +2,7 @@
 
 ![PayLedger logo](logo.svg)
 
-A responsive, dependency-free, open-source learning demo for fictional payroll workflows. Explore a compensation register, sample pay calculations and a review/approval state machine. **Not payroll software**: no real people, salary records, tax rules, legal advice, payments, authentication or server-side storage.
+A responsive, dependency-free, open-source learning demo for sample payroll workflows. Explore a compensation register, sample pay calculations and a review/approval state machine. **Not payroll software**: no real people, salary records, tax rules, legal advice, payments, authentication or server-side storage.
 
 [Open the demo](https://vikram-pagadala.github.io/payroll-management-system/) · [Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions) · [Report a bug](https://github.com/Vikram-Pagadala/payroll-management-system/issues)
 
@@ -11,7 +11,7 @@ A responsive, dependency-free, open-source learning demo for fictional payroll w
 | Workflow | What actually works |
 | --- | --- |
 | Pay register | Search fixed synthetic records and filter by department. |
-| Employee directory | View fictional names, demo IDs, roles, grade and cost-center codes. |
+| Employee directory | View sample names, demo IDs, roles, grade and cost-center codes. |
 | Edit draft values | Adjust base, allowance and bonus in integer cents with validation. |
 | Review and approve | Review, reopen and simulate approval; approved runs lock in this UI. |
 | Pay periods | Select three independent sample periods; inspect their local history and balances. |
@@ -21,7 +21,7 @@ A responsive, dependency-free, open-source learning demo for fictional payroll w
 | Demo event log | Filter local event history by setup, edit, review, approval and reopening. Sequence numbers are per period, not secure audit timestamps. |
 | Export register | Download the selected period's synthetic CSV with explicit integer-cent column names; no server or payments. |
 
-Secondary controls include the calculation guide, selected-period breakdown and totals, local browser persistence and reset. All values are fictional, and no site or runtime dependencies or third-party scripts are needed. The three sample months have different bonus fixtures so variance reporting can be explored immediately.
+Secondary controls include the calculation guide, selected-period breakdown and totals, local browser persistence and reset. All values are illustrative samples, and no site or runtime dependencies or third-party scripts are needed. The three sample months have different bonus fixtures so variance reporting can be explored immediately.
 
 ## Run locally
 
@@ -36,12 +36,12 @@ Open http://localhost:8000. Use a static server instead of opening the file dire
 
 ## Try the demo
 
-1. Choose December 2026, a draft period, and edit a fictional pay component.
+1. Choose December 2026, a draft period, and edit a sample pay component.
 2. Check the gross, sample deductions and net totals.
 3. Mark the run reviewed, then return it to draft or approve the example.
 4. Open Pay periods, switch periods, and inspect the local event history.
 5. Explore sample statements, period comparisons, department reports and the filtered event log.
-6. Export the selected fictional register as a CSV in integer cents.
+6. Export the selected sample register as a CSV in integer cents.
 7. Reload to see local persistence or reset demo data.
 
 ### Integer-cent model
@@ -64,6 +64,34 @@ Tests cover the numerical model, corrupt storage, record isolation, state transi
 
 ## Contribute
 
-Ideas, feedback and feature discussions are welcome through [GitHub Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions). Please report reproducible bugs via [Issues](https://github.com/Vikram-Pagadala/payroll-management-system/issues). Proposed (not implemented) enhancements include automated real-browser tests, richer accessibility evaluation and additional fictional fixture scenarios. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas, feedback and feature discussions are welcome through [GitHub Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions). Please report reproducible bugs via [Issues](https://github.com/Vikram-Pagadala/payroll-management-system/issues). Proposed (not implemented) enhancements include automated real-browser tests, richer accessibility evaluation and additional sample fixture scenarios. Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT © 2026 Vikram Pagadala
+
+
+## First-visit walkthrough and feature guide
+
+The first visit opens an interactive step-by-step guide. Choose Next or Back, skip/close at any time, or open the feature described in the current step. The **Explore guide** button lets you reopen it. Completion stays in your browser; clearing browser storage may show it again. The guide does not edit or submit records.
+
+### Welcome to PayLedger
+Explore sample compensation and approval workflows using sample amounts only. This browser-local educational project has no actual payroll, payments, employment or tax calculations.
+
+### Choose a pay period
+Select November 2026 (approved), December 2026 (draft) or January 2027 (draft) to inspect sample gross pay, arbitrary deductions and net pay.
+
+### Edit the draft register
+On Overview choose a draft run, search or filter the compensation register by department, then open Edit on a row to change sample base, allowance and bonus.
+
+### Review and approve sample values
+Use Overview Run status to mark a draft reviewed, approve the reviewed run and reopen it when permitted. No actual payroll is sent.
+
+### Inspect statements and comparisons
+Select an employee to view a sample statement. Period comparison shows exact-cent variance against a chosen reference run; department reports aggregate by team.
+
+### Reports, log and calculations
+Explore Department reports, Demo event log and Calculation guide. Export register on Overview downloads selected sample cents; Reset restores sample periods and event history.
+
+
+## Welcome and live visual insights
+
+The original local SVG hero illustration represents the PayLedger workflow category. Live visual insights derive from current sample app state instead of promotional or fabricated metrics. Share ideas and feedback through [GitHub Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions); report reproducible bugs in GitHub Issues.

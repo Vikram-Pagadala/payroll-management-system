@@ -54,7 +54,7 @@ function renderOverview() {
     { title:"Gross payroll", icon:"↗", value:money(summary.gross), note:"Total demo earnings" },
     { title:"Sample deductions", icon:"−", value:money(summary.deduction), note:"Arbitrary percentage + fixed" },
     { title:"Net pay", icon:"✓", value:money(summary.net), note:"Illustrative total only", primary:true },
-    { title:"Employees", icon:"♙", value:run.rows.length, note:"Fictional employee records" }
+    { title:"Employees", icon:"♙", value:run.rows.length, note:"Sample employee records" }
   ];
   $("metrics").innerHTML = metrics.map(metric => `<article class="metric ${metric.primary ? "primary-metric" : ""}"><div class="metric-label">${metric.title}<span class="metric-icon" aria-hidden="true">${metric.icon}</span></div><strong>${metric.value}</strong><small>${metric.note}</small></article>`).join("");
   const components = COMPONENTS.map((key,index) => ({ title:capitalize(key), value:run.rows.reduce((sum,row)=>sum + row[key],0), index }));
@@ -69,6 +69,11 @@ function renderOverview() {
   };
   const buttons = run.status === "draft" ? [["review","Mark as reviewed","primary"]] : run.status === "reviewed" ? [["approve","Approve demo run","primary"],["reopen","Return to draft","secondary"]] : [];
   $("workflow").innerHTML = `<div class="steps">${statuses.map((status,i)=>`<div class="step ${i < index || i === 2 && index === 2 ? "done" : i===index ? "active" : ""}">${i < index || i===2&&index===2 ? "✓" : i+1} &nbsp;${capitalize(status)}</div>`).join("")}</div><p class="workflow-copy">${workflowCopy[run.status]}</p><div class="actions">${buttons.map(([action,label,kind])=>`<button class="${kind}" data-action="${action}">${label}</button>`).join("")}</div>`;
+  const teamValues=departmentTotals(run).map(group=>[group.team,group.gross]);
+  const periodValues=state.runs.map(item=>[periodName(item.period),totals(item.rows).net]);
+  function liveChart(pairs){const max=Math.max(1,...pairs.map(pair=>pair[1]));return pairs.map(pair=>'<div class="live-chart-row"><span>'+escape(pair[0])+'</span><div class="live-chart-track" aria-hidden="true"><span style="width:'+Math.round(pair[1]/max*100)+'%"></span></div><strong>'+money(pair[1])+'</strong></div>').join('');}
+  $("overview-team-chart").innerHTML=liveChart(teamValues);
+  $("period-trend-chart").innerHTML=liveChart(periodValues);
   renderLedger();
 }
 function renderDirectory() {
@@ -107,7 +112,7 @@ function renderComparison() {
   $("compare-caption").textContent=periodName(current.period)+" vs "+periodName(baseline.period);
   $("variance-summary").innerHTML=["gross","deduction","net"].map(key=>`<article class="metric"><div class="metric-label">${capitalize(key)} variance</div><strong class="${deltaClass(result.delta[key])}">${deltaText(result.delta[key])}</strong><small>Current − reference</small></article>`).join("");
   const records=result.records.filter(row=>!$("changed-only").checked||Object.values(row.delta).some(value=>value!==0));
-  $("variance-table").innerHTML=`<table><thead><tr><th scope="col">Fictional employee</th><th scope="col" class="num">Reference gross</th><th scope="col" class="num">Current gross</th><th scope="col" class="num">Gross Δ</th><th scope="col" class="num">Deduction Δ</th><th scope="col" class="num">Net Δ</th></tr></thead><tbody>${records.map(row=>`<tr><td>${escape(row.name)}<br><small>${row.id} · ${escape(row.team)}</small></td><td class="num">${money(row.baseline.gross)}</td><td class="num">${money(row.current.gross)}</td>${["gross","deduction","net"].map(key=>`<td class="num ${deltaClass(row.delta[key])}">${deltaText(row.delta[key])}</td>`).join("")}</tr>`).join("")||'<tr><td colspan="6">No changed sample rows.</td></tr>'}</tbody></table>`;
+  $("variance-table").innerHTML=`<table><thead><tr><th scope="col">Sample employee</th><th scope="col" class="num">Reference gross</th><th scope="col" class="num">Current gross</th><th scope="col" class="num">Gross Δ</th><th scope="col" class="num">Deduction Δ</th><th scope="col" class="num">Net Δ</th></tr></thead><tbody>${records.map(row=>`<tr><td>${escape(row.name)}<br><small>${row.id} · ${escape(row.team)}</small></td><td class="num">${money(row.baseline.gross)}</td><td class="num">${money(row.current.gross)}</td>${["gross","deduction","net"].map(key=>`<td class="num ${deltaClass(row.delta[key])}">${deltaText(row.delta[key])}</td>`).join("")}</tr>`).join("")||'<tr><td colspan="6">No changed sample rows.</td></tr>'}</tbody></table>`;
 }
 function renderDepartments() {
   const run=getRun(state), groups=departmentTotals(run), sum=totals(run.rows);
@@ -122,7 +127,7 @@ function downloadRegister() {
   const file=new Blob([exportRegister(run)],{type:"text/csv;charset=utf-8"});
   const link=document.createElement("a");
   const url=URL.createObjectURL(file);
-  link.href=url; link.download="fictional-payroll-"+run.period+".csv";
+  link.href=url; link.download="sample-payroll-"+run.period+".csv";
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -194,7 +199,7 @@ $("edit-form").addEventListener("submit",event=>{
   } catch(error) { $("form-error").textContent=error.message; }
 });
 $("reset").addEventListener("click",()=>{
-  if (!window.confirm("Reset all fictional payroll records and approval history in this browser?")) return;
+  if (!window.confirm("Reset all sample payroll records and approval history in this browser?")) return;
   state=initialState(); save(); $("search").value=""; $("team-filter").value="all"; $("event-filter").value="all"; $("changed-only").checked=false; switchView("overview"); toast("Demo data reset.");
 });
 switchView("overview");

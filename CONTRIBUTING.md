@@ -8,4 +8,4 @@ This learning demo welcomes forks and contributions. Start with a GitHub Discuss
 4. Manually exercise edited UI at desktop and mobile widths; check keyboard navigation, labels and any invalid input cases.
 5. Open a focused PR describing changes, verification, limitations and linked discussion/issue when applicable.
 
-Keep illustrative amounts arbitrary and demo-only. Do not implement live payroll/tax/legal logic, authentication claims or payment integrations. Use fictional fixtures and integer cents. Follow our [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are released under MIT.
+Keep illustrative amounts arbitrary and demo-only. Do not implement live payroll/tax/legal logic, authentication claims or payment integrations. Use sample fixtures and integer cents. Follow our [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are released under MIT.

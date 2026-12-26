@@ -25,7 +25,7 @@ test("large valid cents remain safe and balanced",()=>{
   assert.throws(()=>calculate({base:0.1,allowance:0,bonus:0}));
   assert.throws(()=>calculate({base:-1,allowance:0,bonus:0}));
 });
-test("three sample periods each contain unique fictional rows and balance",()=>{
+test("three sample periods each contain unique sample rows and balance",()=>{
   const state=initialState();
   assert.equal(state.runs.length,3);
   for(const run of state.runs){
@@ -62,7 +62,7 @@ test("tampered or corrupt storage is rejected and reset creates fresh objects",(
   const forged=structuredClone(starting);
   forged.runs[1].rows[0].base=-1;
   assert.deepEqual(loadState(JSON.stringify(forged)),starting);
-  const identity=structuredClone(starting); identity.runs[1].rows[0].name="Not a fictional seed";
+  const identity=structuredClone(starting); identity.runs[1].rows[0].name="Not a sample seed";
   assert.deepEqual(loadState(JSON.stringify(identity)),starting);
   assert.notStrictEqual(getRun(initialState()).rows[0],getRun(starting).rows[0]);
 });
@@ -152,7 +152,7 @@ test("entry module executes and wires core demo actions through a simulated DOM"
     assert.match($("audit-table").innerHTML,/Demo approval recorded/);
     assert.doesNotMatch($("audit-table").innerHTML,/Updated pay components/);
     click("quick-actions",{quick:"export"});
-    assert.equal(downloaded.download,"fictional-payroll-2027-01.csv");
+    assert.equal(downloaded.download,"sample-payroll-2027-01.csv");
     const downloadedCSV=await (await fetch(downloaded.href)).text();
     assert.match(downloadedCSV,/demo_employee_id/);
     assert.match(downloadedCSV,/Avery Example/);
@@ -204,4 +204,30 @@ test("event log filters demo history across periods without inventing timestamps
   assert.equal(runEvents(state,"reopen").length,1);
   assert.equal(runEvents(state,"approval").length,1);
   assert.ok(runEvents(state,"all").every(event=>event.sequence>0));
+});
+
+test('first-visit walkthrough opens, advances, closes, persists, reopens and links to a working area',async()=>{
+ const {readFileSync:read}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const module={exports:{}};runInNewContext(read('./tour.js','utf8'),{module});
+ const {config,init}=module.exports,html=read('./index.html','utf8');
+ assert.ok(config.steps.length>=5);assert.ok(html.includes('src="./tour.js"'));
+ for(const step of config.steps)assert.ok(html.includes(config.mode==='button'?'data-view="'+step[2]+'"':'href="#'+step[2]+'"'),step[2]);
+ const store=new Map(),win={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},location:{}};
+ function build(){
+  const map=new Map(),found=[];
+  function node(id){
+   if(!map.has(id)){const handlers={};map.set(id,{id,open:false,events:handlers,textContent:'',disabled:false,focus(){this.focused=true},addEventListener(type,fn){handlers[type]=fn},click(){this.clicked=true;handlers.click?.()},showModal(){this.open=true},close(){this.open=false;handlers.close?.()}})}
+   return map.get(id);
+  }
+  const body=node('body');const doc={body,activeElement:body,getElementById:node,querySelector(sel){found.push(sel);return node(sel)}};
+  return {doc,node,found};
+ }
+ let {doc,node,found}=build();const tour=init(doc,win),dialog=node('tour-dialog');
+ assert.equal(dialog.open,true);assert.equal(node('tour-back').disabled,true);assert.equal(node('tour-heading').textContent,config.steps[0][0]);
+ node('tour-next').click();assert.equal(tour.current(),1);node('tour-back').click();assert.equal(tour.current(),0);
+ node('tour-skip').click();assert.equal(dialog.open,false);assert.equal(store.get(config.key),'seen');
+ ({doc,node,found}=build());init(doc,win);assert.equal(node('tour-dialog').open,false);node('tour-open').click();assert.equal(node('tour-dialog').open,true);
+ node('tour-next').click();node('tour-explore').click();assert.equal(node('tour-dialog').open,false);assert.ok(found[0].includes(config.steps[1][2]));
+ node('tour-open').click();for(let i=0;i<config.steps.length;i++)node('tour-next').click();assert.equal(node('tour-dialog').open,false);
+ node('tour-open').click();let prevented=false;node('tour-dialog').events.cancel({preventDefault(){prevented=true}});assert.ok(prevented);assert.equal(node('tour-dialog').open,false);
 });
