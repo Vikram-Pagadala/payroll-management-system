@@ -1,9 +1,13 @@
-## What changed and why?
+## What changed?
 
-## Test results
-- [ ] Node tests pass (`node --test`).
-- [ ] Relevant live-browser and mobile/keyboard flows checked where possible.
-- [ ] Docs updated as needed.
-- [ ] Only fictional records; no personal data, secrets, real transactions, or production claims.
+## Why?
 
-Link any relevant Discussion or Issue.
+## Verification
+- [ ] `npm test` passes
+- [ ] Relevant demo workflow checked locally
+- [ ] Tested keyboard/mobile layout if UI changed
+- [ ] All data is sample; no credentials or real records included
+
+## Limitations / follow-up
+
+Related discussion or issue:
