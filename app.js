@@ -9,7 +9,7 @@ catch { state = initialState(); storageAvailable = false; }
 let activeView = "overview";
 let editId;
 let toastTimer;
-const labels = { overview:"Overview", employees:"Demo employees", runs:"Pay periods", statements:"Sample statements", comparison:"Period comparison", departments:"Department reports", audit:"Demo event log", guide:"Calculation guide" };
+const labels = { overview:"Overview", employees:"Employees", runs:"Pay periods", statements:"Sample statements", comparison:"Period comparison", departments:"Department reports", audit:"Activity log", guide:"Calculation guide" };
 const capitalize = text => text[0].toUpperCase() + text.slice(1);
 const statusBadge = status => `<span class="status ${status}">${capitalize(status)}</span>`;
 const employeeCell = row => `<div class="emp-cell"><span class="avatar" aria-hidden="true">${escape(row.initials)}</span><div><strong>${escape(row.name)}</strong><small>${escape(row.id)} · ${escape(row.team)}</small></div></div>`;
@@ -41,17 +41,17 @@ function renderLedger() {
   const query = $("search").value.trim().toLowerCase();
   const team = $("team-filter").value || "all";
   const rows = run.rows.filter(row => (team === "all" || row.team === team) && [row.name,row.team,row.id,row.role].some(value => value.toLowerCase().includes(query)));
-  $("ledger").innerHTML = `<table><thead><tr><th scope="col">Employee</th><th scope="col" class="num">Base</th><th scope="col" class="num">Allowance</th><th scope="col" class="num">Bonus</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Demo deductions</th><th scope="col" class="num">Net pay</th><th scope="col">Action</th></tr></thead><tbody>${rows.map(row => {
+  $("ledger").innerHTML = `<table><thead><tr><th scope="col">Employee</th><th scope="col" class="num">Base</th><th scope="col" class="num">Allowance</th><th scope="col" class="num">Bonus</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Sample deductions</th><th scope="col" class="num">Net pay</th><th scope="col">Action</th></tr></thead><tbody>${rows.map(row => {
     const pay = calculate(row);
     return `<tr><td>${employeeCell(row)}</td><td class="num">${money(row.base)}</td><td class="num">${money(row.allowance)}</td><td class="num">${money(row.bonus)}</td><td class="num">${money(pay.gross)}</td><td class="num" title="Sample percentage: ${money(pay.percentage)}; sample fixed: ${money(pay.fixed)}">${money(pay.deduction)}</td><td class="num net">${money(pay.net)}</td><td>${run.status === "draft" ? `<button class="small-btn" data-edit="${row.id}" aria-label="Edit ${escape(row.name)}">Edit</button>` : "Locked"}</td></tr>`;
-  }).join("") || '<tr><td colspan="8">No matching demo employees.</td></tr>'}</tbody></table>`;
+  }).join("") || '<tr><td colspan="8">No matching employees.</td></tr>'}</tbody></table>`;
 }
 function renderOverview() {
   const run = getRun(state);
   const summary = totals(run.rows);
   $("period").value = state.selected;
   const metrics = [
-    { title:"Gross payroll", icon:"↗", value:money(summary.gross), note:"Total demo earnings" },
+    { title:"Gross payroll", icon:"↗", value:money(summary.gross), note:"Total sample earnings" },
     { title:"Sample deductions", icon:"−", value:money(summary.deduction), note:"Arbitrary percentage + fixed" },
     { title:"Net pay", icon:"✓", value:money(summary.net), note:"Illustrative total only", primary:true },
     { title:"Employees", icon:"♙", value:run.rows.length, note:"Sample employee records" }
@@ -63,11 +63,11 @@ function renderOverview() {
   const statuses = ["draft","reviewed","approved"];
   const index = statuses.indexOf(run.status);
   const workflowCopy = {
-    draft:"Validate the sample register before marking it reviewed. Review is only a local demonstration.",
-    reviewed:"Demo review complete. Approve the example run, or return it to draft to edit amounts.",
+    draft:"Validate the sample register before marking it reviewed. Review stays in this browser.",
+    reviewed:"Review complete. Approve the example run, or return it to draft to edit amounts.",
     approved:"Approval recorded in this browser only. No real payroll, tax filing or payment was performed."
   };
-  const buttons = run.status === "draft" ? [["review","Mark as reviewed","primary"]] : run.status === "reviewed" ? [["approve","Approve demo run","primary"],["reopen","Return to draft","secondary"]] : [];
+  const buttons = run.status === "draft" ? [["review","Mark as reviewed","primary"]] : run.status === "reviewed" ? [["approve","Approve sample run","primary"],["reopen","Return to draft","secondary"]] : [];
   $("workflow").innerHTML = `<div class="steps">${statuses.map((status,i)=>`<div class="step ${i < index || i === 2 && index === 2 ? "done" : i===index ? "active" : ""}">${i < index || i===2&&index===2 ? "✓" : i+1} &nbsp;${capitalize(status)}</div>`).join("")}</div><p class="workflow-copy">${workflowCopy[run.status]}</p><div class="actions">${buttons.map(([action,label,kind])=>`<button class="${kind}" data-action="${action}">${label}</button>`).join("")}</div>`;
   const teamValues=departmentTotals(run).map(group=>[group.team,group.gross]);
   const periodValues=state.runs.map(item=>[periodName(item.period),totals(item.rows).net]);
@@ -80,7 +80,7 @@ function renderDirectory() {
   $("directory").innerHTML = getRun(state).rows.map(row => `<article class="panel"><span class="avatar" aria-hidden="true">${escape(row.initials)}</span><h2>${escape(row.name)}</h2><p>${escape(row.id)} · ${escape(row.role)}</p><p>${escape(row.grade)} · Cost center ${escape(row.costCenter)} · Sample monthly pay</p><span class="subtle-badge">${escape(row.team)}</span></article>`).join("");
 }
 function renderRuns() {
-  $("history").innerHTML = `<table><thead><tr><th scope="col">Demo period</th><th scope="col">Status</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Deductions</th><th scope="col" class="num">Net</th><th scope="col">Action</th></tr></thead><tbody>${state.runs.map(run => {
+  $("history").innerHTML = `<table><thead><tr><th scope="col">Pay period</th><th scope="col">Status</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Deductions</th><th scope="col" class="num">Net</th><th scope="col">Action</th></tr></thead><tbody>${state.runs.map(run => {
     const period = PERIODS.find(p=>p.id===run.period);
     const sum = totals(run.rows);
     return `<tr><td><strong>${period.label}</strong><br><small>${period.start} to ${period.end}</small></td><td>${statusBadge(run.status)}</td><td class="num">${money(sum.gross)}</td><td class="num">${money(sum.deduction)}</td><td class="num net">${money(sum.net)}</td><td><button class="small-btn" data-period="${run.period}">Open period</button></td></tr>`;
@@ -120,7 +120,7 @@ function renderDepartments() {
 }
 function renderAudit() {
   const events=runEvents(state,$("event-filter").value||"all");
-  $("audit-table").innerHTML=`<table><thead><tr><th scope="col">Demo period</th><th scope="col">Local sequence</th><th scope="col">Type</th><th scope="col">Event</th></tr></thead><tbody>${events.map(event=>`<tr><td>${periodName(event.period)}</td><td>#${event.sequence}</td><td><span class="subtle-badge">${capitalize(event.category)}</span></td><td>${escape(event.text)}</td></tr>`).join("")||'<tr><td colspan="4">No events match this type.</td></tr>'}</tbody></table>`;
+  $("audit-table").innerHTML=`<table><thead><tr><th scope="col">Pay period</th><th scope="col">Local sequence</th><th scope="col">Type</th><th scope="col">Event</th></tr></thead><tbody>${events.map(event=>`<tr><td>${periodName(event.period)}</td><td>#${event.sequence}</td><td><span class="subtle-badge">${capitalize(event.category)}</span></td><td>${escape(event.text)}</td></tr>`).join("")||'<tr><td colspan="4">No events match this type.</td></tr>'}</tbody></table>`;
 }
 function downloadRegister() {
   const run=getRun(state);
@@ -172,7 +172,7 @@ $("quick-actions").addEventListener("click", event=>{
     switchView("overview");
     const run=getRun(state);
     if(run.status==="draft") openEditor(run.rows[0].id);
-    else toast("This period is locked. Choose a draft period to edit demo values.");
+    else toast("This period is locked. Choose a draft period to edit sample values.");
     return;
   }
   switchView(action);
@@ -181,7 +181,7 @@ $("ledger").addEventListener("click", event=>{ const button=event.target.closest
 $("workflow").addEventListener("click", event=>{
   const button=event.target.closest("[data-action]");
   if (!button) return;
-  try { state=transition(state,button.dataset.action); save(); render(); toast("Demo run: " + getRun(state).status + "."); }
+  try { state=transition(state,button.dataset.action); save(); render(); toast("Run: " + getRun(state).status + "."); }
   catch(error){toast(error.message);}
 });
 $("history").addEventListener("click",event=>{
@@ -195,12 +195,12 @@ $("edit-form").addEventListener("submit",event=>{
   event.preventDefault();
   try {
     const amounts = Object.fromEntries(COMPONENTS.map(key=>[key,parseCents($(key).value)]));
-    state=updateEmployee(state,editId,amounts); save(); $("edit-dialog").close(); render(); toast("Demo pay components saved.");
+    state=updateEmployee(state,editId,amounts); save(); $("edit-dialog").close(); render(); toast("Sample pay components saved.");
   } catch(error) { $("form-error").textContent=error.message; }
 });
 $("reset").addEventListener("click",()=>{
   if (!window.confirm("Reset all sample payroll records and approval history in this browser?")) return;
-  state=initialState(); save(); $("search").value=""; $("team-filter").value="all"; $("event-filter").value="all"; $("changed-only").checked=false; switchView("overview"); toast("Demo data reset.");
+  state=initialState(); save(); $("search").value=""; $("team-filter").value="all"; $("event-filter").value="all"; $("changed-only").checked=false; switchView("overview"); toast("Records reset.");
 });
 switchView("overview");
-if (!storageAvailable) toast("Temporary demo session.");
+if (!storageAvailable) toast("Temporary workspace session.");

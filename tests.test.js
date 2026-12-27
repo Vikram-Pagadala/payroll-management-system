@@ -1,3 +1,4 @@
+import './workspace.test.cjs';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { initialState, loadState, getRun, parseCents, calculate, totals, updateEmployee, transition, changePeriod, MAX_CENTS, departmentTotals, compareRuns, demoStatement, exportRegister, runEvents } from "./model.js";

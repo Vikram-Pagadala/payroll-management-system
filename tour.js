@@ -1,7 +1,7 @@
 /* Accessible, browser-local first-visit product tour. No external dependencies. */
 (function(){
   'use strict';
-  const config={"key": "payledger-tour.v1", "mode": "button", "steps": [["Welcome to PayLedger", "Explore sample compensation and approval workflows using sample amounts only. This browser-local educational project has no actual payroll, payments, employment or tax calculations.", "overview"], ["Choose a pay period", "Select November 2026 (approved), December 2026 (draft) or January 2027 (draft) to inspect sample gross pay, arbitrary deductions and net pay.", "runs"], ["Edit the draft register", "On Overview choose a draft run, search or filter the compensation register by department, then open Edit on a row to change sample base, allowance and bonus.", "overview"], ["Review and approve sample values", "Use Overview Run status to mark a draft reviewed, approve the reviewed run and reopen it when permitted. No actual payroll is sent.", "overview"], ["Inspect statements and comparisons", "Select an employee to view a sample statement. Period comparison shows exact-cent variance against a chosen reference run; department reports aggregate by team.", "statements"], ["Reports, log and calculations", "Explore Department reports, Demo event log and Calculation guide. Export register on Overview downloads selected sample cents; Reset restores sample periods and event history.", "guide"]]};
+  const config={"key": "payledger-tour.v1", "mode": "button", "steps": [["Welcome to PayLedger", "Explore sample compensation and approval workflows using sample amounts only. This browser-local educational project has no actual payroll, payments, employment or tax calculations.", "overview"], ["Choose a pay period", "Select November 2026 (approved), December 2026 (draft) or January 2027 (draft) to inspect sample gross pay, arbitrary deductions and net pay.", "runs"], ["Edit the draft register", "On Overview choose a draft run, search or filter the compensation register by department, then open Edit on a row to change sample base, allowance and bonus.", "overview"], ["Review and approve sample values", "Use Overview Run status to mark a draft reviewed, approve the reviewed run and reopen it when permitted. No actual payroll is sent.", "overview"], ["Inspect statements and comparisons", "Select an employee to view a sample statement. Period comparison shows exact-cent variance against a chosen reference run; department reports aggregate by team.", "statements"], ["Reports, log and calculations", "Explore Department reports, Activity log and Calculation guide. Export register on Overview downloads selected sample cents; Reset restores sample periods and event history.", "guide"]]};
   const init=(doc,win)=>{
     const $=id=>doc.getElementById(id),dialog=$('tour-dialog'),opener=$('tour-open');
     if(!dialog||!opener)return;
@@ -37,7 +37,8 @@
       }else if(returnTo&&typeof returnTo.focus==='function'&&returnTo!==doc.body){returnTo.focus()}
       else opener.focus();
     });
-    if(!seen())open();
+    if(!seen()&&!doc.body?.classList?.contains('workspace-locked'))open();
+    doc.addEventListener?.('workspace:opened',()=>{if(!seen())open();});
     return {open,finish,current:()=>current};
   };
   if(typeof module!=='undefined'&&module.exports)module.exports={config,init};

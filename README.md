@@ -18,7 +18,7 @@ A responsive, dependency-free, open-source learning demo for sample payroll work
 | Sample statements | Inspect per-employee gross, each illustrative deduction and net in the selected period. Not genuine pay records. |
 | Period comparison | Compare two different sample periods, showing signed exact-cent gross, deduction and net changes; filter changed rows. |
 | Department reports | Review headcount and gross/deduction/net totals aggregated from individual rows. |
-| Demo event log | Filter local event history by setup, edit, review, approval and reopening. Sequence numbers are per period, not secure audit timestamps. |
+| Activity log | Filter local event history by setup, edit, review, approval and reopening. Sequence numbers are per period, not secure audit timestamps. |
 | Export register | Download the selected period's synthetic CSV with explicit integer-cent column names; no server or payments. |
 
 Secondary controls include the calculation guide, selected-period breakdown and totals, local browser persistence and reset. All values are illustrative samples, and no site or runtime dependencies or third-party scripts are needed. The three sample months have different bonus fixtures so variance reporting can be explored immediately.
@@ -89,9 +89,16 @@ Use Overview Run status to mark a draft reviewed, approve the reviewed run and r
 Select an employee to view a sample statement. Period comparison shows exact-cent variance against a chosen reference run; department reports aggregate by team.
 
 ### Reports, log and calculations
-Explore Department reports, Demo event log and Calculation guide. Export register on Overview downloads selected sample cents; Reset restores sample periods and event history.
+Explore Department reports, Activity log and Calculation guide. Export register on Overview downloads selected sample cents; Reset restores sample periods and event history.
 
 
 ## Welcome and live visual insights
 
 The original local SVG hero illustration represents the PayLedger workflow category. Live visual insights derive from current sample app state instead of promotional or fabricated metrics. Share ideas and feedback through [GitHub Discussions](https://github.com/Vikram-Pagadala/payroll-management-system/discussions); report reproducible bugs in GitHub Issues.
+
+
+## Workspace access and scheduling
+
+Open the site and sign in with the public credentials shown on its entrance screen: `admin@payledger.com` / `Admin#3696`. This is a browser-local sample-access flow, not genuine authentication or authorization; all source and sample data are public. Do not reuse this password or enter personal, confidential or production records.
+
+Use the appointment panel to choose a service, location, date and free half-hour slot, then schedule or cancel it. Appointment changes stay in this browser. The selectable map is illustrative, with no real addresses or external service requests. Dashboard values remain derived from sample data, not invented operational figures.
