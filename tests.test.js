@@ -78,7 +78,7 @@ test("static entry references local files and contains core UI controls",()=>{
   const js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const ids=[...js.matchAll(/\$\("([\w-]+)"\)/g)].map(match=>match[1]);
   for (const id of new Set(ids)) assert.ok(html.includes(`id="${id}"`),`Missing DOM target ${id}`);
-  assert.match(html, /type="module" src="app\.js\?v=20261227-r2"/);
+  assert.match(html, /type="module" src="app\.js\?v=20261227-apple-final2"/);
   assert.match(html, /href="styles\.css\?v=20261227-r2"/);
   assert.match(html,/No real tax calculations/);
 });
@@ -207,28 +207,28 @@ test("event log filters demo history across periods without inventing timestamps
   assert.ok(runEvents(state,"all").every(event=>event.sequence>0));
 });
 
-test('first-visit walkthrough opens, advances, closes, persists, reopens and links to a working area',async()=>{
+test('walkthrough routes and highlights a real control, progresses, skips and replays without auto-clicking actions',async()=>{
  const {readFileSync:read}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const module={exports:{}};runInNewContext(read('./tour.js','utf8'),{module});
  const {config,init}=module.exports,html=read('./index.html','utf8');
- assert.ok(config.steps.length>=5);assert.ok(html.includes('src="./tour.js?v=20261227-r2"'));
- for(const step of config.steps)assert.ok(html.includes(config.mode==='button'?'data-view="'+step[2]+'"':'href="#'+step[2]+'"'),step[2]);
- const store=new Map(),win={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},location:{}};
+ assert.ok(config.steps.length>=10);assert.ok(html.includes('src="./tour.js?v=20261227-spotlight"'));
+ assert.ok(config.steps.every(step=>step[3]&&step[1].includes('Click')||step[3]&&step[1].includes('highlighted')));
+ const store=new Map(),win={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},location:{},requestAnimationFrame(fn){fn();return 1},cancelAnimationFrame(){},getComputedStyle(){return {visibility:'visible',display:'block'}},addEventListener(){},innerHeight:800,innerWidth:390};
  function build(){
   const map=new Map(),found=[];
-  function node(id){
-   if(!map.has(id)){const handlers={};map.set(id,{id,open:false,events:handlers,textContent:'',disabled:false,focus(){this.focused=true},addEventListener(type,fn){handlers[type]=fn},click(){this.clicked=true;handlers.click?.()},showModal(){this.open=true},close(){this.open=false;handlers.close?.()}})}
-   return map.get(id);
-  }
-  const body=node('body');const doc={body,activeElement:body,getElementById:node,querySelector(sel){found.push(sel);return node(sel)}};
+  function node(id){if(!map.has(id)){const events={},classes=new Set(),attrs=new Map();
+  map.set(id,{id,open:false,events,textContent:'',disabled:false,isConnected:true,style:{},classList:{add:v=>classes.add(v),remove:v=>classes.delete(v),contains:v=>classes.has(v),toggle:(v,b)=>b?classes.add(v):classes.delete(v)},getAttribute:k=>attrs.get(k),setAttribute(k,v){attrs.set(k,v)},removeAttribute:k=>attrs.delete(k),closest(){return null},getClientRects(){return [1]},getBoundingClientRect(){return {left:30,right:250,top:300,bottom:350,width:220,height:220}},focus(){this.focused=true},scrollIntoView(){this.scrolled=true},addEventListener(type,fn){events[type]=fn},append(){},click(){this.clicked=true;events.click?.()},show(){this.open=true},close(){this.open=false;events.close?.()}})}
+  return map.get(id)}
+  const body=node('body');const doc={body,activeElement:body,getElementById:node,createElement:()=>node('pointer'),addEventListener(){},querySelector(sel){return node(sel)},querySelectorAll(sel){found.push(sel);return [node(sel)]}};
   return {doc,node,found};
  }
  let {doc,node,found}=build();const tour=init(doc,win),dialog=node('tour-dialog');
  assert.equal(dialog.open,true);assert.equal(node('tour-back').disabled,true);assert.equal(node('tour-heading').textContent,config.steps[0][0]);
- node('tour-next').click();assert.equal(tour.current(),1);node('tour-back').click();assert.equal(tour.current(),0);
- node('tour-skip').click();assert.equal(dialog.open,false);assert.equal(store.get(config.key),'seen');
+ const initial=node(config.steps[0][3]);assert.equal(initial.classList.contains('guided-spotlight'),true);assert.equal(initial.scrolled,true);assert.equal(initial.clicked,undefined);
+ node('tour-next').click();assert.equal(tour.current(),1);assert.equal(initial.classList.contains('guided-spotlight'),false);
+ const target=node(config.steps[1][3]);assert.equal(target.classList.contains('guided-spotlight'),true);node('tour-explore').click();assert.equal(target.focused,true);assert.equal(target.clicked,undefined);assert.equal(dialog.open,true);
+ node('tour-back').click();assert.equal(tour.current(),0);node('tour-skip').click();assert.equal(dialog.open,false);assert.equal(initial.classList.contains('guided-spotlight'),false);assert.equal(store.get(config.key),'seen');
  ({doc,node,found}=build());init(doc,win);assert.equal(node('tour-dialog').open,false);node('tour-open').click();assert.equal(node('tour-dialog').open,true);
- node('tour-next').click();node('tour-explore').click();assert.equal(node('tour-dialog').open,false);assert.ok(found[0].includes(config.steps[1][2]));
- node('tour-open').click();for(let i=0;i<config.steps.length;i++)node('tour-next').click();assert.equal(node('tour-dialog').open,false);
+ for(let i=0;i<config.steps.length;i++)node('tour-next').click();assert.equal(node('tour-dialog').open,false);
  node('tour-open').click();let prevented=false;node('tour-dialog').events.cancel({preventDefault(){prevented=true}});assert.ok(prevented);assert.equal(node('tour-dialog').open,false);
 });

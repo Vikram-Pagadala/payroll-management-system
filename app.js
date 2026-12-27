@@ -50,10 +50,12 @@ function renderOverview() {
   const run = getRun(state);
   const summary = totals(run.rows);
   $("period").value = state.selected;
+  const prior=state.runs[state.runs.indexOf(run)-1]; const previous=prior?totals(prior.rows):null;
+  const cmp=(key,note)=>previous?note+" · "+(summary[key]-previous[key]>=0?"+":"")+money(summary[key]-previous[key])+" vs prior period":note+" · no prior period";
   const metrics = [
-    { title:"Gross payroll", icon:"↗", value:money(summary.gross), note:"Total sample earnings" },
-    { title:"Sample deductions", icon:"−", value:money(summary.deduction), note:"Arbitrary percentage + fixed" },
-    { title:"Net pay", icon:"✓", value:money(summary.net), note:"Illustrative total only", primary:true },
+    { title:"Gross payroll", icon:"↗", value:money(summary.gross), note:cmp("gross","Total sample earnings") },
+    { title:"Sample deductions", icon:"−", value:money(summary.deduction), note:cmp("deduction","Arbitrary percentage + fixed") },
+    { title:"Net pay", icon:"✓", value:money(summary.net), note:cmp("net","Illustrative total only"), primary:true },
     { title:"Employees", icon:"♙", value:run.rows.length, note:"Sample employee records" }
   ];
   $("metrics").innerHTML = metrics.map(metric => `<article class="metric ${metric.primary ? "primary-metric" : ""}"><div class="metric-label">${metric.title}<span class="metric-icon" aria-hidden="true">${metric.icon}</span></div><strong>${metric.value}</strong><small>${metric.note}</small></article>`).join("");
