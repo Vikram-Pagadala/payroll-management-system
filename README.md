@@ -102,3 +102,7 @@ The original local SVG hero illustration represents the PayLedger workflow categ
 Open the site and sign in with the public credentials shown on its entrance screen: `admin@payledger.com` / `Admin#3696`. This is a browser-local sample-access flow, not genuine authentication or authorization; all source and sample data are public. Do not reuse this password or enter personal, confidential or production records.
 
 Use the appointment panel to choose a service, location, date and free half-hour slot, then schedule or cancel it. Appointment changes stay in this browser. The selectable map is illustrative, with no real addresses or external service requests. Dashboard values remain derived from sample data, not invented operational figures.
+
+## Communication drafts / WhatsApp
+
+Choose **WhatsApp drafts** near the top of the local workspace. The page suggests a generic message purpose based on the current workflow. Select a template, review, then choose **Open WhatsApp** to open the unedited template in WhatsApp and select a recipient yourself. Edit and copy a draft locally; edited drafts never enter the WhatsApp URL. No recipient is preset. Messages are not sent automatically, no API or webhook is used, and no record is accessed by the draft feature. Never enter personal, medical, employee, student, financial, account, or other sensitive information. The chosen fixed template is handed to WhatsApp only on your explicit click.
