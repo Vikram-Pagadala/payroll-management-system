@@ -1,0 +1,14 @@
+#staff .staff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#staff .staff-grid>.panel{min-width:0;padding:20px}
+#staff .staff-banner{padding:18px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#staff form{display:grid;gap:12px}
+#staff label{display:grid;gap:5px;font-size:.9rem}
+#staff input:not([type=checkbox]),#staff select{width:100%;box-sizing:border-box;min-height:44px;min-width:0}
+#staff button{min-height:44px;max-width:100%;white-space:normal}
+#staff .staff-check{display:flex;align-items:center;gap:8px;min-height:44px}
+#staff ul{padding:0;list-style:none}
+#staff li,#staff-preview>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line,#aaa)}
+#staff-preview dd{margin:0;font-weight:700}
+#staff .staff-field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#staff-status{min-height:1.5em;overflow-wrap:anywhere}
+@media(max-width:767px){#staff .staff-grid,#staff .staff-field-row{grid-template-columns:1fr}#staff .staff-grid>.panel{padding:14px}}

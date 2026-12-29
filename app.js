@@ -9,7 +9,7 @@ catch { state = initialState(); storageAvailable = false; }
 let activeView = "overview";
 let editId;
 let toastTimer;
-const labels = { overview:"Overview", employees:"Employees", runs:"Pay periods", statements:"Sample statements", comparison:"Period comparison", departments:"Department reports", audit:"Activity log", guide:"Calculation guide" };
+const labels = { overview:"Overview", employees:"Employees", staff:"Staff & shifts", runs:"Pay periods", statements:"Sample statements", comparison:"Period comparison", departments:"Department reports", audit:"Activity log", guide:"Calculation guide" };
 const capitalize = text => text[0].toUpperCase() + text.slice(1);
 const statusBadge = status => `<span class="status ${status}">${capitalize(status)}</span>`;
 const employeeCell = row => `<div class="emp-cell"><span class="avatar" aria-hidden="true">${escape(row.initials)}</span><div><strong>${escape(row.name)}</strong><small>${escape(row.id)} · ${escape(row.team)}</small></div></div>`;
