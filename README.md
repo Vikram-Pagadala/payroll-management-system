@@ -99,7 +99,7 @@ The original local SVG hero illustration represents the PayLedger workflow categ
 
 ## Workspace access and scheduling
 
-Open the site and sign in with the public credentials shown on its entrance screen: `admin@payledger.com` / `Admin#3696`. This is a browser-local sample-access flow, not genuine authentication or authorization; all source and sample data are public. Do not reuse this password or enter personal, confidential or production records.
+Open the site and sign in with the public credentials shown on its entrance screen: `admin@payledger.com` / `Admin#9999`. This is a browser-local sample-access flow, not genuine authentication or authorization; all source and sample data are public. Do not reuse this password or enter personal, confidential or production records.
 
 Use the appointment panel to choose a service, location, date and free half-hour slot, then schedule or cancel it. Appointment changes stay in this browser. The selectable map is illustrative, with no real addresses or external service requests. Dashboard values remain derived from sample data, not invented operational figures.
 
@@ -110,3 +110,8 @@ Choose **WhatsApp drafts** near the top of the local workspace. The page suggest
 ## Staff, shifts, leave and salary planning
 
 Open Staff & shifts from navigation or Employees. Choose a synthetic employee and period; configure a sample hourly rate, team or active status, add generated sample employees, log non-overlapping same-day shift timings, request and approve/decline leave, and inspect an illustrative payroll preview. Approved paid leave adds eight hours per day, approved unpaid and pending leave add zero; hourly base is rounded half-up to cents. The existing arbitrary PayLedger deduction formula is reused. Planning data is local and intentionally separate from historic payroll runs; new staff are not automatically inserted into immutable sample registers. No real pay, personal data, tax compliance, authentication or payments. The workforce-specific reset does not alter payroll history.
+
+
+## Interaction and accessibility
+
+Short press feedback, disclosure transitions and success/error feedback use one motion language in light and dark mode. Successful record changes use a small check reveal; informational and failed actions remain distinct. Reduced-motion preferences disable these effects. Native scrolling and keyboard workflows are preserved. No new library or backend is required.

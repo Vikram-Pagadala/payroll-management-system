@@ -3,7 +3,7 @@
 'use strict';
 const config={"brand": "PayLedger", "email": "admin@payledger.com", "locations": ["Finance office", "Payroll service desk", "Remote consultation hub"], "services": ["Compensation review", "Payroll query", "Period reconciliation", "Approval check-in"]};
 const prefix=config.brand.toLowerCase()+'-workspace-v2:';
-function credentials(email,password){return String(email).trim().toLowerCase()===config.email&&password==='Admin#3696';}
+function credentials(email,password){return String(email).trim().toLowerCase()===config.email&&password==='Admin#9999';}
 function validDate(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const dt=new Date(value+'T00:00:00Z');return !Number.isNaN(dt.valueOf())&&dt.toISOString().slice(0,10)===value;}
 const slots=['09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30'];
 function validRecord(r){return !!r&&config.services.includes(r.service)&&config.locations.includes(r.location)&&validDate(r.date)&&slots.includes(r.time);}
@@ -28,7 +28,7 @@ function init(doc,win){
  }
  form.addEventListener('submit',e=>{e.preventDefault();if(!credentials($('workspace-email').value,$('workspace-password').value)){notice.textContent='Use the public workspace credentials shown above.';return;}notice.textContent='';$('workspace-password').value='';setSession(true);unlock(true);});
  logout.addEventListener('click',lock);
- $('workspace-use-account').addEventListener('click',()=>{$('workspace-email').value=config.email;$('workspace-password').value='Admin#3696';notice.textContent='';$('workspace-email').focus();});
+ $('workspace-use-account').addEventListener('click',()=>{$('workspace-email').value=config.email;$('workspace-password').value='Admin#9999';notice.textContent='';$('workspace-email').focus();});
  try{if(win.sessionStorage.getItem(prefix+'session')==='1')unlock(false);}catch{}
  const svc=$('appointment-service'),loc=$('appointment-location'),date=$('appointment-date'),time=$('appointment-time'),status=$('appointment-status'),list=$('appointment-list'),map=$('workspace-map'),counter=$('appointment-count');
  function options(node,values){values.forEach(value=>{const option=doc.createElement('option');option.value=value;option.textContent=value;node.append(option);});}

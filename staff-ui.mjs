@@ -6,7 +6,7 @@ try{s=loadStaff(localStorage.getItem(STAFF_KEY));}catch{s=initialStaff();storage
 const status=(message)=>{$('staff-status').textContent=message+(storageOK?'':' · Browser storage unavailable; changes are temporary.')};
 const options=(values)=>values.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
 const time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-function update(fn,msg){try{s=fn();try{localStorage.setItem(STAFF_KEY,JSON.stringify(s));storageOK=true}catch{storageOK=false}render();status(msg);return true}catch(e){status(e.message);return false}}
+function update(fn,msg){try{s=fn();try{localStorage.setItem(STAFF_KEY,JSON.stringify(s));storageOK=true}catch{storageOK=false}render();status(msg);globalThis.PortfolioMotion?.feedback($("staff-status"),storageOK?"success":"info");return true}catch(e){status(e.message);globalThis.PortfolioMotion?.feedback($("staff-status"),"error");return false}}
 function render(){
  const sel=$('staff-employee'),old=sel.value;
  sel.innerHTML=s.employees.map(e=>'<option value="'+e.id+'">'+e.name+' · '+e.id+(e.active?'':' (inactive)')+'</option>').join('');

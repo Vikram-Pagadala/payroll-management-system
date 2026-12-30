@@ -18,10 +18,11 @@ function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); storageAvailable = true; }
   catch { storageAvailable = false; }
 }
-function toast(message) {
+function toast(message,kind="info") {
   const el = $("toast");
   el.textContent = message + (storageAvailable ? "" : " Browser storage unavailable; changes may not persist.");
   el.hidden = false;
+  globalThis.PortfolioMotion?.feedback(el,kind==="success"&&!storageAvailable?"info":kind);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 4500);
 }
@@ -183,8 +184,8 @@ $("ledger").addEventListener("click", event=>{ const button=event.target.closest
 $("workflow").addEventListener("click", event=>{
   const button=event.target.closest("[data-action]");
   if (!button) return;
-  try { state=transition(state,button.dataset.action); save(); render(); toast("Run: " + getRun(state).status + "."); }
-  catch(error){toast(error.message);}
+  try { state=transition(state,button.dataset.action); save(); render(); toast("Run: " + getRun(state).status + ".","success"); }
+  catch(error){toast(error.message,"error");}
 });
 $("history").addEventListener("click",event=>{
   const button=event.target.closest("[data-period]");
@@ -197,12 +198,12 @@ $("edit-form").addEventListener("submit",event=>{
   event.preventDefault();
   try {
     const amounts = Object.fromEntries(COMPONENTS.map(key=>[key,parseCents($(key).value)]));
-    state=updateEmployee(state,editId,amounts); save(); $("edit-dialog").close(); render(); toast("Sample pay components saved.");
+    state=updateEmployee(state,editId,amounts); save(); $("edit-dialog").close(); render(); toast("Sample pay components saved.","success");
   } catch(error) { $("form-error").textContent=error.message; }
 });
 $("reset").addEventListener("click",()=>{
   if (!window.confirm("Reset all sample payroll records and approval history in this browser?")) return;
-  state=initialState(); save(); $("search").value=""; $("team-filter").value="all"; $("event-filter").value="all"; $("changed-only").checked=false; switchView("overview"); toast("Records reset.");
+  state=initialState(); save(); $("search").value=""; $("team-filter").value="all"; $("event-filter").value="all"; $("changed-only").checked=false; switchView("overview"); toast("Records reset.","success");
 });
 switchView("overview");
 if (!storageAvailable) toast("Temporary workspace session.");
