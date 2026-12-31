@@ -191,7 +191,8 @@ html[data-appearance=dark] body.apple-payroll .status.approved{background:#1f3d2
   </main>
   <dialog id="edit-dialog"><form id="edit-form"><div class="dialog-head"><div><p class="eyebrow">SAMPLE PAY COMPONENTS</p><h2 id="edit-title">Edit employee</h2></div><button type="button" class="close-dialog" id="cancel-x" aria-label="Close">×</button></div><p>Use sample amounts only (sample INR).</p><label>Base pay<input id="base" inputmode="decimal" required></label><label>Allowance<input id="allowance" inputmode="decimal" required></label><label>Bonus<input id="bonus" inputmode="decimal" required></label><p id="form-error" role="alert" class="error"></p><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary" type="submit">Save sample values</button></div></form></dialog>
   <p id="toast" role="status" aria-live="polite" class="toast" hidden></p>
-  <script type="module" src="app.js?v=20261231-motion-runstatus-inr"></script>
+  <script defer src="./report-kit.js?v=20270101-reports"></script>
+<script type="module" src="app.js?v=20270101-reports"></script>
 <dialog id="tour-dialog" class="product-tour" aria-labelledby="tour-heading" aria-describedby="tour-description">
  <div class="tour-top"><span class="tour-eyebrow">WELCOME GUIDE · PAYLEDGER</span><button id="tour-close" type="button" class="tour-dismiss" aria-label="Close walkthrough">×</button></div>
  <p id="tour-progress" class="tour-progress" aria-live="polite">Step 1</p>
