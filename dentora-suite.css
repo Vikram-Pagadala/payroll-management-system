@@ -112,3 +112,6 @@ body .welcome-hero{background:var(--d-gradient)!important}
  body.apple-payroll .topbar .crumb{display:none!important}
  body.apple-payroll .topbar{height:auto;min-height:48px}
 }
+
+/* Sidebar reset remains legible in the light palette and the workspace breadcrumb is not repeated. */
+@media screen{body.apple-payroll .sidebar .side-footer button{background:var(--d-panel)!important;color:var(--d-text)!important;border-color:var(--d-input)!important}body.apple-payroll .topbar .crumb{display:none!important}}
