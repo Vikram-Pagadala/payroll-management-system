@@ -239,3 +239,29 @@ test('walkthrough routes and highlights a real control, progresses, skips and re
  for(let i=0;i<config.steps.length;i++)node('tour-next').click();assert.equal(node('tour-dialog').open,false);
  node('tour-open').click();let prevented=false;node('tour-dialog').events.cancel({preventDefault(){prevented=true}});assert.ok(prevented);assert.equal(node('tour-dialog').open,false);
 });
+
+import './report-kit.js';
+const reportApi=globalThis.PortfolioReports;
+
+test('filtered reports preserve inclusive ranges, status and undated records',()=>{
+ const {filterRows}=reportApi;
+ const rows=[{start:'2027-01-01',end:'2027-01-02',status:'Open',cells:[1]},{start:'2027-01-03',end:'2027-01-03',status:'Closed',cells:[2]}];
+ assert.equal(filterRows(rows,'2027-01-02','2027-01-02').length,1);
+ assert.equal(filterRows(rows,'2027-01-03','2027-01-03','Closed').length,1);
+ assert.equal(filterRows(rows,'2027-01-04','2027-01-05').length,0);
+ assert.throws(()=>filterRows(rows,'2027-02-30',''));
+ assert.throws(()=>filterRows(rows,'2027-01-03','2027-01-02'));
+ assert.equal(filterRows([{status:'Open',cells:[3]}],'2027-01-01','2027-01-01','Open',false).length,1);
+ assert.equal(rows.length,2);
+});
+test('filtered CSV escapes formula strings, quotes, and integer INR paise',()=>{
+ const {toCSV,cash,inr,sum}=reportApi;
+ const rows=[{cells:['=cmd()','a,"b"',cash(12500,100)]},{cells:[' \t@formula','sample',cash(2500,100)]}];
+ const csv=toCSV(['label','detail','net_inr_paise'],rows);
+ assert.ok(csv.includes("\"'=cmd()\""));
+ assert.ok(csv.includes('"a,""b"""'));
+ assert.ok(csv.includes('"12500"'));
+ assert.ok(csv.includes("\"' \t@formula\""));
+ assert.equal(sum(rows,2),15000);
+ assert.equal(inr(15000,100),'₹150.00');
+});
