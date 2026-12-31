@@ -1,0 +1,103 @@
+:root{--d-bg:#f2f8f8;--d-panel:#ffffff;--d-text:#15373a;--d-muted:#536f72;--d-accent:#146a70;--d-on-accent:#ffffff;--d-tint:#e1f3f1;--d-border:#d3e6e5;--d-input:#739291;--d-shadow:0 12px 37px #183c3b0a;--d-gradient:linear-gradient(118deg,#154d53 0%,#16818a 100%);--d-hero-soft:#e1fbf8}
+:root:is([data-theme=dark],[data-appearance=dark]){--d-bg:#102023;--d-panel:#1a3032;--d-text:#eefbf9;--d-muted:#b5d4d2;--d-accent:#85ded2;--d-on-accent:#144344;--d-tint:#25474a;--d-border:#3a5d61;--d-input:#739e9e;--d-shadow:0 12px 38px #0003;--d-gradient:linear-gradient(118deg,#154d53 0%,#16818a 100%);--d-hero-soft:#e1fbf8}
+
+/* Dentora suite redesign — shared visual rhythm; domain identity remains unique. */
+:root{--apple-bg:var(--d-bg);--apple-surface:var(--d-panel);--apple-text:var(--d-text);--apple-ink:var(--d-text);--apple-muted:var(--d-muted);--apple-accent:var(--d-accent);--apple-action:var(--d-accent);--apple-soft:var(--d-tint);--apple-border:var(--d-border);--apple-glass:color-mix(in srgb,var(--d-panel) 94%,transparent);--apple-shadow:var(--d-shadow);--apple-radius:20px;--ui-panel-edge:var(--d-border);--ui-soft-depth:var(--d-shadow);--ui-brand-gradient:var(--d-gradient);--polish-gradient:var(--d-gradient);--polish-line:var(--d-input);--polish-hero-ink:var(--d-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
+:root:is([data-theme=dark],[data-appearance=dark]){--apple-bg:var(--d-bg);--apple-surface:var(--d-panel);--apple-text:var(--d-text);--apple-ink:var(--d-text);--apple-muted:var(--d-muted);--apple-accent:var(--d-accent);--apple-action:var(--d-accent);--apple-soft:var(--d-tint);--apple-border:var(--d-border);--apple-glass:color-mix(in srgb,var(--d-panel) 94%,transparent);--apple-shadow:var(--d-shadow);--ui-panel-edge:var(--d-border);--ui-soft-depth:var(--d-shadow);--polish-line:var(--d-input)}
+@media screen{
+ :root{background:var(--d-bg);color:var(--d-text)}
+ body{background:var(--d-bg)!important;color:var(--d-text)!important;line-height:1.55;font-family:inherit}
+ body :is(h1,h2,h3){font-family:inherit;letter-spacing:-.035em;overflow-wrap:anywhere}
+ body :is(h1){font-size:clamp(1.85rem,3.4vw,3rem);line-height:1.1}
+ body :is(h2){font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.22}
+ body :is(h3){font-size:1rem;line-height:1.35}
+ body :is(main,.content,.page,.shell,.view,.panel,.metric,.room-card,.course,.records,.report-kit){min-width:0;max-width:100%;box-sizing:border-box}
+ body :is(.access-intro,.workspace-intro,.hero,.welcome-hero){position:relative;isolation:isolate;overflow:hidden;background:var(--d-gradient)!important;color:#fff!important}
+ body :is(.access-intro,.workspace-intro,.hero,.welcome-hero)::after{content:"";position:absolute;right:-120px;bottom:-180px;width:330px;height:330px;border:42px solid #fff1;border-radius:50%;pointer-events:none;z-index:-1}
+ body :is(.access-intro,.workspace-intro,.hero,.welcome-hero) :is(h1,h2,h3,p,em,small,li,.eyebrow,.access-kicker,.workspace-kicker,.welcome-kicker){color:#fff!important}
+ body :is(.access-intro,.workspace-intro,.hero,.welcome-hero) :is(.access-kicker,.workspace-kicker,.welcome-kicker,.eyebrow){font-size:.73rem;letter-spacing:.13em;font-weight:750}
+ body :is(.access-intro,.workspace-intro) :is(.access-brand,.workspace-brand){gap:12px;margin:0 0 8px}
+ body :is(.access-brand,.workspace-brand) img{width:64px;height:64px;border-radius:16px;border:0;flex:none}
+ body .access-intro .access-brand :is(strong,span){font-family:inherit;color:#fff!important}
+ body .access-intro .access-brand strong{font-weight:800;font-size:1.25rem}
+ body .access-intro .access-brand span{font-weight:650;letter-spacing:.1em;font-size:.72rem}
+ body :is(.access-intro,.workspace-intro) h1{font-family:inherit;font-weight:760;font-size:clamp(2rem,4vw,3.1rem);line-height:1.1;letter-spacing:-.045em;margin:6px 0 14px}
+ body :is(.access-intro,.workspace-intro) .dentora-features{display:grid;gap:0;list-style:none;padding:0;margin:16px 0 0}
+ body :is(.access-intro,.workspace-intro) .dentora-features li{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:9px;border:0!important;border-top:1px solid #ffffff32!important;border-radius:0!important;background:none!important;padding:12px 0!important;margin:0;min-width:0;line-height:1.4}
+ body .dentora-features .feature-num{font-size:1.2rem;font-weight:750;line-height:1.4;color:var(--d-hero-soft)!important}
+ body .dentora-features strong{display:block;font-size:.95rem;font-weight:720}
+ body .dentora-features small{display:block;font-size:.82rem;color:var(--d-hero-soft)!important;line-height:1.45}
+ body :is(.access-card,.workspace-entry){background:var(--d-panel)!important;border:1px solid var(--d-border)!important;color:var(--d-text)!important;box-shadow:var(--d-shadow)!important}
+ body :is(.access-card,.workspace-login-card) :is(h2,p,label,code){color:var(--d-text)}
+ body :is(.access-card,.workspace-login-card) :is(h2){font-family:inherit;font-size:1.65rem;letter-spacing:-.035em}
+ body :is(.access-card,.workspace-login-card) :is(.access-note,.workspace-privacy,.access-kicker){color:var(--d-muted)!important}
+ body :is(.motion-account,.workspace-account){background:var(--d-panel)!important;border:1px solid var(--d-border)!important;box-shadow:none!important;border-radius:16px!important;padding:14px!important;line-height:1.55}
+ body :is(.motion-account,.workspace-account) :is(strong,code){color:var(--d-text)!important}
+ body :is(.access-card button[type=submit],.workspace-login-card button[type=submit],#access-workspace .btn-primary,#access-workspace .primary,#access-workspace .access-button,.btn:not(.secondary):not(.btn-ghost),.primary-btn,.button-primary){background:var(--d-accent)!important;color:var(--d-on-accent)!important;border-color:transparent!important;min-height:46px}
+ body :is(.access-card .access-fill,#workspace-use-account){color:var(--d-accent)!important;border-color:var(--d-input)!important;background:transparent!important}
+ body :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:12px!important;min-height:44px;max-width:100%;min-width:0}
+ body :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--d-panel)!important;color:var(--d-text)!important;border-color:var(--d-input)!important;line-height:1.4}
+ body input[type=checkbox],body input[type=radio]{accent-color:var(--d-accent)}
+ body :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--d-accent)!important;outline-offset:3px}
+ body :is(.sidebar,.apple-sidebar){background:var(--d-panel)!important;color:var(--d-text)!important;border-color:var(--d-border)!important;box-shadow:none}
+ body :is(.sidebar,.apple-sidebar) nav :is(a,button){font-weight:600;border-radius:12px!important;line-height:1.35}
+ body :is(.sidebar,.apple-sidebar) nav :is(a.active,a[aria-current],button[aria-current],.apple-nav-link.active){background:var(--d-tint)!important;color:var(--d-accent)!important;font-weight:750}
+ body :is(.topbar,.apple-topbar,.apple-bar){background:var(--apple-glass)!important;border-color:var(--d-border)!important;gap:8px}
+ body :is(.topbar,.apple-topbar,.apple-bar) :is(button,select){border-radius:12px!important}
+ body :is(.hero,.welcome-hero){border-radius:24px!important;padding:clamp(22px,3vw,36px)!important;margin-block:18px 20px!important;gap:20px;box-shadow:var(--d-shadow)!important;border:0!important}
+ body :is(.hero,.welcome-hero) :is(h1,h2){font-size:clamp(1.85rem,3.3vw,3.1rem)!important;font-family:inherit;line-height:1.1;letter-spacing:-.045em;margin:5px 0 10px}
+ body :is(.hero,.welcome-hero) :is(p){font-size:1rem;line-height:1.5;color:var(--d-hero-soft)!important}
+ body :is(.hero,.welcome-hero) :is(.btn,.action,.discussion-link){background:#fff!important;color:#193745!important;border:0!important;min-height:44px;padding:10px 15px!important;border-radius:12px!important;display:inline-flex;align-items:center;justify-content:center;max-width:100%;text-decoration:none;white-space:normal;overflow-wrap:anywhere}
+ body :is(.hero,.welcome-hero) :is(.hero-art,.hero-visual){max-width:40%;height:auto;object-fit:contain;flex:none}
+ body :is(.metric,.panel,.overview-chart,.insight-card,.insight-chart,.form-card,.history-panel,.room-card,.course,.records,.community-callout,.report-kit,.teamcard,#appointment-panel){background:var(--d-panel)!important;border:1px solid var(--d-border)!important;border-radius:20px!important;box-shadow:var(--d-shadow)!important;color:var(--d-text)!important}
+ body :is(.metric,.panel,.overview-chart,.insight-card,.insight-chart,.form-card,.room-card,.course,.teamcard,.report-kit){padding:clamp(16px,2vw,24px)}
+ body :is(.metric,.panel,.overview-chart,.insight-card,.insight-chart,.room-card,.course,.report-kit) :is(h2,h3,strong){color:var(--d-text)}
+ body :is(.metric,.panel,.overview-chart,.insight-card,.insight-chart,.room-card,.course,.report-kit) :is(.caption,.sub,.muted,small,.eyebrow,.section-kicker){color:var(--d-muted)!important}
+ body :is(.metric .number,.metric>strong,.metric .value){font-variant-numeric:tabular-nums;font-size:clamp(1.45rem,2.65vw,2.05rem)!important;line-height:1.15;letter-spacing:-.03em;color:var(--d-text)!important}
+ body :is(.metrics,.overview-charts,.insight-grid,.workflow-grid,.quick-actions,.two){gap:clamp(12px,1.7vw,20px)}
+ body :is(.workflow,.workflow-grid>a,.workflow-nav a,.access-steps>a,.quick-actions>button){background:var(--d-tint)!important;color:var(--d-text)!important;border:0!important;border-radius:14px!important;box-shadow:none!important;overflow-wrap:anywhere}
+ body :is(.notice,.demo-banner,.demo-badge,.pill,.summary-strip span){background:var(--d-tint)!important;color:var(--d-text)!important;border-color:transparent!important}
+ body :is(.wa-drafts-card,.wf-mount){background:var(--d-panel)!important;color:var(--d-text)!important;border:1px solid var(--d-border)!important;border-radius:18px!important;box-shadow:var(--d-shadow)!important}
+ body :is(.wa-drafts-icon,.metric .metric-top i){color:var(--d-accent)!important;background:var(--d-tint)!important}
+ body :is(.chart-track,.bar,.live-chart-track){background:var(--d-tint)!important;border-radius:999px}
+ body :is(.chart-track,.bar,.live-chart-track)>:is(i,span){border-radius:999px}
+ body :is(.table-wrap,.tablewrap,.table-scroll){border-radius:18px!important;max-width:100%;min-width:0}
+ body :is(table){background:var(--d-panel);color:var(--d-text);max-width:100%}
+ body :is(th,td){border-color:var(--d-border)!important;line-height:1.45}
+ body th{color:var(--d-muted)!important;background:var(--d-panel)!important;font-weight:700;letter-spacing:.01em}
+ body td{vertical-align:middle}
+ body :is(.status-badge,.tag,.badge,.pill,.legend span){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+ body :is(.apple-detail,.apple-popup,.apple-modal,dialog:not(#walkthrough-dialog)):not([hidden]){background:var(--d-panel)!important;color:var(--d-text)!important;border-color:var(--d-border)!important;border-radius:20px;box-shadow:0 22px 72px #0004;max-width:calc(100vw - 16px)}
+ html body :is(.wf-dialog,.wf-launch,.wf-mount){--wf-bg:var(--d-bg);--wf-surface:var(--d-panel);--wf-text:var(--d-text);--wf-muted:var(--d-muted);--wf-line:var(--d-border);--wf-accent:var(--d-accent);--wf-on-accent:var(--d-on-accent);--wf-focus:var(--d-accent)}
+ body .report-kit .rk-summary span{background:var(--d-tint)!important;border-radius:12px!important;color:var(--d-text)!important}
+ body .report-kit .rk-actions button{border-color:var(--d-input)!important;color:var(--d-text)!important;background:var(--d-tint)!important}
+ body .report-kit .rk-actions button:nth-child(2){background:var(--d-accent)!important;color:var(--d-on-accent)!important;border-color:transparent!important}
+ @media(min-width:1024px){body :is(.topbar,.apple-topbar,.apple-bar){padding-block:12px}body :is(.table-wrap,.tablewrap,.report-kit .rk-wrap) :is(th,td){padding-block:13px}}
+ @media(max-width:767px){
+  body :is(.access-intro,.workspace-intro) .dentora-features,body :is(.access-intro,.workspace-intro) .workspace-art{display:none!important}
+  body :is(.access-intro,.workspace-intro) h1{font-size:clamp(1.75rem,7vw,2.25rem)!important;line-height:1.1;margin:4px 0 8px}
+  body :is(.access-brand,.workspace-brand) img{width:48px;height:48px;border-radius:12px}
+  body :is(.access-intro,.workspace-intro) :is(.access-brand,.workspace-brand){margin-bottom:8px}
+  body :is(.hero,.welcome-hero){padding:20px!important;border-radius:20px!important;gap:10px;margin-top:14px!important}
+  body :is(.hero,.welcome-hero) :is(h1,h2){font-size:clamp(1.7rem,6vw,2.1rem)!important}
+  body :is(.hero,.welcome-hero) :is(.hero-art,.hero-visual){max-width:28%}
+  body :is(.metric,.panel,.overview-chart,.insight-card,.insight-chart,.form-card,.room-card,.course,.teamcard,.report-kit){padding:16px!important;border-radius:18px!important}
+  body :is(.apple-table,.report-kit table) tr{border-radius:14px!important}
+  body :is(.apple-table,.report-kit table) td{padding-block:9px!important}
+ }
+ @media(max-width:380px){body :is(.hero,.welcome-hero) :is(.hero-art,.hero-visual){display:none!important}}
+ @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+@media screen{
+body #workspace-login{max-width:1040px;width:100%;margin:auto!important;padding:clamp(14px,3vw,32px)!important;align-content:center;min-height:100dvh}
+body #workspace-login .workspace-intro{padding:clamp(28px,4.5vw,52px)!important;justify-content:center;gap:10px;background:var(--d-gradient)!important}
+body #workspace-login .workspace-entry{padding:clamp(26px,4vw,48px)!important;background:var(--d-panel)!important;border-color:var(--d-border)!important}
+body #workspace-login .workspace-art{max-height:120px!important;width:auto!important;opacity:.90;align-self:flex-start}
+body #workspace-login .workspace-login-card{max-width:100%;width:100%}
+body #workspace-login .workspace-login-card #workspace-use-account{color:var(--d-accent)!important}
+body #workspace-login .workspace-login-card button[type=submit]{background:var(--d-accent)!important;color:var(--d-on-accent)!important;border:0!important}
+body :is(.sidebar,.apple-sidebar) .workspace{background:var(--d-tint)!important;border-color:var(--d-border)!important;color:var(--d-text)!important}
+body :is(.sidebar,.apple-sidebar) .workspace-icon{background:var(--d-panel)!important;color:var(--d-accent)!important}
+body .welcome-hero{background:var(--d-gradient)!important}
+@media(max-width:767px){body #workspace-login{padding:12px!important;min-height:auto}body #workspace-login .workspace-intro,body #workspace-login .workspace-entry{padding:22px!important}}
+}
