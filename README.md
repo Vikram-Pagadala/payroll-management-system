@@ -115,3 +115,7 @@ Open Staff & shifts from navigation or Employees. Choose a synthetic employee an
 ## Interaction and accessibility
 
 Short press feedback, disclosure transitions and success/error feedback use one motion language in light and dark mode. Successful record changes use a small check reveal; informational and failed actions remain distinct. Reduced-motion preferences disable these effects. Native scrolling and keyboard workflows are preserved. No new library or backend is required.
+
+
+## Reports & exports
+Open Department reports and find **Reports & exports**. Choose Report type, Status, and From/To dates where the records contain dates; date-less reports display an explanation instead. **Reset filters** restores all matching rows, **Export filtered CSV** downloads only the displayed report rows (spreadsheet-safe text, explicit currency units where applicable), and **Print / Save as PDF** opens the browser print dialog for the selected report, not the workspace. Reports read current browser-local sample data without changing records.
