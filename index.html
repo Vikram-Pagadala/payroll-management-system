@@ -90,6 +90,26 @@ body :is(.apple-bar,.topbar){gap:8px!important}
 body :is(.apple-bar,.topbar) button{border-radius:10px}
 @media(min-width:768px){body #workspace-login{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;align-content:center;max-width:1040px;margin-inline:auto;padding:clamp(20px,3vw,36px);gap:0!important;min-height:100dvh}body #workspace-login .workspace-intro{padding:clamp(26px,4vw,50px);border-radius:26px 0 0 26px!important;min-width:0}body #workspace-login .workspace-entry{padding:clamp(26px,4vw,44px);border-radius:0 26px 26px 0!important;min-width:0}}
 @media(max-width:767px){body #workspace-login{grid-template-columns:minmax(0,1fr)!important;max-width:680px;padding:12px;gap:0!important;margin:auto;align-content:start;min-height:0!important}body #workspace-login .workspace-intro{padding:24px;border-radius:20px 20px 0 0!important;gap:12px}body #workspace-login .workspace-intro ul,body #workspace-login .workspace-intro .workspace-art{display:none!important}body #workspace-login .workspace-entry{padding:24px 20px;border-radius:0 0 20px 20px!important}body .workspace-login-card #workspace-login-title{font-size:1.45rem!important}body .workspace-login-card > .apple-login-appearance{margin-top:14px}body .workspace-login-card #workspace-login-form label{margin-block:7px}body :is(.welcome-hero,.hero) {padding:20px!important}body :is(.welcome-hero,.hero) h1{font-size:1.85rem!important}}
+
+/* Whole-step layout is scoped to payroll approval. No outer decoration or generic workflow-button collision. */
+html body section.panel.workflow #workflow .steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;margin:18px 0 14px;list-style:none}
+html body section.panel.workflow #workflow .step{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-width:0;min-height:112px;box-sizing:border-box;padding:12px 8px!important;border:0!important;background:#f2f3f6!important;color:#343943!important;border-radius:14px!important;box-shadow:none!important;line-height:1.35;overflow-wrap:anywhere;font-size:14px}
+html body section.panel.workflow #workflow .step.active{background:#deeff1!important;color:#124e56!important}
+html body section.panel.workflow #workflow .step.done{background:#e2f2e8!important;color:#245736!important}
+html body section.panel.workflow #workflow .step-marker{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:#dfe2e8;color:#343943;font-size:16px;font-weight:750;line-height:1}
+html body section.panel.workflow #workflow .step.active .step-marker{background:#155965;color:#fff}
+html body section.panel.workflow #workflow .step.done .step-marker{background:#28603a;color:#fff}
+html body section.panel.workflow #workflow .step-label{font-weight:750;font-size:.9rem;line-height:1.3}
+html body section.panel.workflow #workflow .step-state{font-size:.78rem;font-weight:550;line-height:1.4}
+html[data-appearance=dark] body section.panel.workflow #workflow .step{background:#2c3035!important;color:#d4d7de!important}
+html[data-appearance=dark] body section.panel.workflow #workflow .step-marker{background:#414851;color:#f5f5f7}
+html[data-appearance=dark] body section.panel.workflow #workflow .step.active{background:#173e42!important;color:#a5e4e8!important}
+html[data-appearance=dark] body section.panel.workflow #workflow .step.active .step-marker{background:#9bdbde;color:#12383e}
+html[data-appearance=dark] body section.panel.workflow #workflow .step.done{background:#1f3d2c!important;color:#b9e5c6!important}
+html[data-appearance=dark] body section.panel.workflow #workflow .step.done .step-marker{background:#b8e6c6;color:#173c24}
+html body section.panel.workflow #workflow .workflow-copy{font-size:.88rem;color:var(--apple-muted)!important;min-height:0;line-height:1.6;margin:0 0 14px}
+html body section.panel.workflow #workflow .actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){html body section.panel.workflow #workflow .steps{grid-template-columns:1fr;gap:8px}html body section.panel.workflow #workflow .step{display:grid!important;grid-template-columns:36px minmax(0,1fr);text-align:left;justify-content:start;justify-items:start;gap:2px 12px;min-height:66px;padding:12px 14px!important}html body section.panel.workflow #workflow .step-marker{grid-row:span 2}html body section.panel.workflow #workflow .actions button{flex:1 1 100%}}
 </style></head>
 <body class="workspace-locked apple-payroll">
 <div id="workspace-login" role="main" aria-labelledby="workspace-login-title">
@@ -162,7 +182,7 @@ body :is(.apple-bar,.topbar) button{border-radius:10px}
   </main>
   <dialog id="edit-dialog"><form id="edit-form"><div class="dialog-head"><div><p class="eyebrow">SAMPLE PAY COMPONENTS</p><h2 id="edit-title">Edit employee</h2></div><button type="button" class="close-dialog" id="cancel-x" aria-label="Close">×</button></div><p>Use sample amounts only (sample USD).</p><label>Base pay<input id="base" inputmode="decimal" required></label><label>Allowance<input id="allowance" inputmode="decimal" required></label><label>Bonus<input id="bonus" inputmode="decimal" required></label><p id="form-error" role="alert" class="error"></p><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary" type="submit">Save sample values</button></div></form></dialog>
   <p id="toast" role="status" aria-live="polite" class="toast" hidden></p>
-  <script type="module" src="app.js?v=20261231-motion"></script>
+  <script type="module" src="app.js?v=20261231-motion-runstatus"></script>
 <dialog id="tour-dialog" class="product-tour" aria-labelledby="tour-heading" aria-describedby="tour-description">
  <div class="tour-top"><span class="tour-eyebrow">WELCOME GUIDE · PAYLEDGER</span><button id="tour-close" type="button" class="tour-dismiss" aria-label="Close walkthrough">×</button></div>
  <p id="tour-progress" class="tour-progress" aria-live="polite">Step 1</p>
