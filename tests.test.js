@@ -78,7 +78,7 @@ test("static entry references local files and contains core UI controls",()=>{
   const js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const ids=[...js.matchAll(/\$\("([\w-]+)"\)/g)].map(match=>match[1]);
   for (const id of new Set(ids)) assert.ok(html.includes(`id="${id}"`),`Missing DOM target ${id}`);
-  assert.match(html, /type="module" src="app\.js\?v=20261231-motion"/);
+  assert.match(html, /type="module" src="app\.js\?v=20261231-motion(?:-runstatus)?"/);
   assert.match(html, /href="styles\.css\?v=20261227-r2"/);
   assert.match(html,/No real tax calculations/);
 });
@@ -112,6 +112,8 @@ test("entry module executes and wires core demo actions through a simulated DOM"
   try {
     await import("./app.js?entry-smoke");
     assert.match($("ledger").innerHTML,/Avery Example/);
+    assert.match($("workflow").innerHTML,/class="step active" aria-current="step"/);
+    assert.equal(($("workflow").innerHTML.match(/class="step pending"/g)||[]).length,2);
     $("search").value="Taylor Mock"; $("search").emit("input");
     assert.match($("ledger").innerHTML,/Taylor Mock/);
     assert.doesNotMatch($("ledger").innerHTML,/Avery Example/);
@@ -125,10 +127,14 @@ test("entry module executes and wires core demo actions through a simulated DOM"
     assert.match($("ledger").innerHTML,/\$5,000.10/);
     click("workflow",{action:"review"});
     assert.match($("run-badge").innerHTML,/Reviewed/);
+    assert.equal(($("workflow").innerHTML.match(/class="step done"/g)||[]).length,1);
+    assert.match($("workflow").innerHTML,/class="step active" aria-current="step"/);
     click("workflow",{action:"reopen"});
     click("workflow",{action:"review"});
     click("workflow",{action:"approve"});
     assert.match($("run-badge").innerHTML,/Approved/);
+    assert.equal(($("workflow").innerHTML.match(/class="step done"/g)||[]).length,3);
+    assert.equal(($("workflow").innerHTML.match(/aria-current="step"/g)||[]).length,1);
     assert.doesNotMatch($("ledger").innerHTML,/data-edit=/);
     assert.equal(getRun(loadState(persisted)).status,"approved");
     nav.find(n=>n.dataset.view==="runs").emit("click");
