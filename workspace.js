@@ -26,7 +26,7 @@ function init(doc,win){
   doc.body.classList.add('workspace-locked');login.hidden=false;form.reset();notice.textContent='';
   win.scrollTo(0,0);$('workspace-email').focus();
  }
- form.addEventListener('submit',e=>{e.preventDefault();if(!credentials($('workspace-email').value,$('workspace-password').value)){notice.textContent='Use the public workspace credentials shown above.';return;}notice.textContent='';$('workspace-password').value='';setSession(true);unlock(true);});
+ form.addEventListener('submit',e=>{e.preventDefault();if(!credentials($('workspace-email').value,$('workspace-password').value)){notice.textContent='Use the shared sample account details shown below.';return;}notice.textContent='';$('workspace-password').value='';setSession(true);unlock(true);});
  logout.addEventListener('click',lock);
  $('workspace-use-account').addEventListener('click',()=>{$('workspace-email').value=config.email;$('workspace-password').value='Admin#9999';notice.textContent='';$('workspace-email').focus();});
  try{if(win.sessionStorage.getItem(prefix+'session')==='1')unlock(false);}catch{}
