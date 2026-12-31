@@ -145,6 +145,7 @@ function render() {
   if (activeView === "comparison") renderComparison();
   if (activeView === "departments") renderDepartments();
   if (activeView === "audit") renderAudit();
+  globalThis.PortfolioReports?.refresh();
 }
 function openEditor(id) {
   const run = getRun(state);
@@ -207,3 +208,9 @@ $("reset").addEventListener("click",()=>{
 });
 switchView("overview");
 if (!storageAvailable) toast("Temporary workspace session.");
+
+function buildPortfolioReports(){
+ const P=globalThis.PortfolioReports;
+ return [{id:'pay-periods',title:'Pay-period totals',dated:true,note:'Includes recorded pay periods overlapping the selected dates (inclusive). Full-period totals, not prorated amounts or actual payments. CSV money is integer INR paise; the screen and PDF display INR.',headers:['Period start','Period end','Status','Employees','Gross (INR)','Deductions (INR)','Net pay (INR)'],csvHeaders:['period_start','period_end','status','employee_count','gross_inr_paise','deductions_inr_paise','net_inr_paise'],rows:state.runs.map(run=>{const period=PERIODS.find(p=>p.id===run.period),t=totals(run.rows),status=capitalize(run.status);return {start:period.start,end:period.end,status,cells:[period.start,period.end,status,run.rows.length,P.cash(t.gross,100),P.cash(t.deduction,100),P.cash(t.net,100)]}}),totals:r=>[['Employee-period rows',P.sum(r,3)],['Gross',P.inr(P.sum(r,4),100)],['Deductions',P.inr(P.sum(r,5),100)],['Net pay',P.inr(P.sum(r,6),100)]]}];
+}
+window.addEventListener?.('load',()=>globalThis.PortfolioReports?.mount(document.getElementById('departments'),'PayLedger',buildPortfolioReports),{once:true});
