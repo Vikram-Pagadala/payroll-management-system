@@ -24,9 +24,9 @@ test('staff entry wires profile, shift, leave and calculated preview through DOM
  try{
  el('staff-allowance').value=el('staff-bonus').value='0';await import('./staff-ui.mjs?test');
  el('staff-rate').value='20';el('staff-profile-form').fire('submit');assert.match(el('staff-status').textContent,/saved/);
- el('staff-shift-date').value=d;el('staff-start').value='09:00';el('staff-end').value='11:00';el('staff-shift-form').fire('submit');assert.match(el('staff-shifts').innerHTML,/09:00–11:00/);assert.match(el('staff-preview').innerHTML,/\$40\.00/);
+ el('staff-shift-date').value=d;el('staff-start').value='09:00';el('staff-end').value='11:00';el('staff-shift-form').fire('submit');assert.match(el('staff-shifts').innerHTML,/09:00–11:00/);assert.match(el('staff-preview').innerHTML,/₹40\.00/);
  el('staff-leave-date').value='2026-12-10';el('staff-leave-kind').value='paid';el('staff-leave-form').fire('submit');assert.match(el('staff-leave').innerHTML,/pending/);
- el('staff-leave').fire('click',{closest:()=>({dataset:{leave:'0',decision:'approved'}})});assert.match(el('staff-preview').innerHTML,/\$200\.00/);assert.match(el('staff-leave').innerHTML,/approved/);
+ el('staff-leave').fire('click',{closest:()=>({dataset:{leave:'0',decision:'approved'}})});assert.match(el('staff-preview').innerHTML,/₹200\.00/);assert.match(el('staff-leave').innerHTML,/approved/);
  el('staff-add').fire('click');assert.equal(el('staff-employee').value,'DEMO-107');assert.match(el('staff-summary').textContent,/7 total/);
  assert.equal(JSON.parse(storage.get('payledger.staff.v1')).employees.length,7);
  }finally{for(const key of Object.keys(old)){if(old[key])Object.defineProperty(globalThis,key,old[key]);else delete globalThis[key]}}

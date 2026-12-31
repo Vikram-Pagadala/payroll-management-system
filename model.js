@@ -1,4 +1,4 @@
-/** Integer-cent arithmetic for sample payroll examples. Not tax software. */
+/** Integer-paise arithmetic for sample payroll examples. Not tax software. */
 export const STORAGE_KEY = "payroll-studio.demo.v1";
 export const MAX_CENTS = 100_000_000;
 export const PERIODS = Object.freeze([
@@ -21,12 +21,12 @@ export function parseCents(text) {
   if (typeof text !== "string" || !/^\d{1,7}(\.\d{1,2})?$/.test(text.trim())) throw new Error("Enter a non-negative number with at most two decimal places.");
   const [whole, fraction = ""] = text.trim().split(".");
   const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  if (!Number.isSafeInteger(cents) || cents > MAX_CENTS) throw new Error("Maximum demo amount is 1,000,000.00.");
+  if (!Number.isSafeInteger(cents) || cents > MAX_CENTS) throw new Error("Maximum demo amount is ₹10,00,000.00.");
   return cents;
 }
 export function validateAmounts(row) {
   for (const key of COMPONENTS) {
-    if (!Number.isSafeInteger(row[key]) || row[key] < 0 || row[key] > MAX_CENTS) throw new Error("Pay components must be valid, non-negative integer cents.");
+    if (!Number.isSafeInteger(row[key]) || row[key] < 0 || row[key] > MAX_CENTS) throw new Error("Pay components must be valid, non-negative integer paise.");
   }
 }
 export function calculate(row) {
@@ -97,7 +97,7 @@ export function transition(state, action) {
   return replaceRun(state, { ...run, status: next, history: [...run.history.slice(-199), event] });
 }
 export function money(cents) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(cents / 100);
 }
 
 /** Department aggregation preserves rounded employee-level deductions. */
@@ -125,15 +125,15 @@ export function demoStatement(run,employeeId) {
   if(!row) throw new Error("Unknown demo employee.");
   return {period:run.period,status:run.status,employee:{...row},...calculate(row)};
 }
-/** CSV intentionally contains only fixed synthetic identifiers and integer cents. */
-export function exportRegister(run) {
+/** CSV contains synthetic identifiers and integer paise; legacy field names remain available. */
+export function exportRegister(run,{inrHeaders=false}={}) {
   const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
   const headers=["period","status","demo_employee_id","sample_name","team","base_cents","allowance_cents","bonus_cents","gross_cents","sample_percentage_cents","sample_fixed_cents","deduction_cents","net_cents"];
   const rows=run.rows.map(row=>{
     const p=calculate(row);
     return [run.period,run.status,row.id,row.name,row.team,row.base,row.allowance,row.bonus,p.gross,p.percentage,p.fixed,p.deduction,p.net].map(escape).join(",");
   });
-  return [headers.join(","),...rows].join("\r\n")+"\r\n";
+  return [(inrHeaders?headers.map(h=>h.replace(/_cents$/,"_inr_paise")):headers).join(","),...rows].join("\r\n")+"\r\n";
 }
 export function eventCategory(event) {
   if(event.startsWith("Updated pay")) return "edit";

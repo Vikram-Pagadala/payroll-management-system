@@ -1,4 +1,4 @@
-import {initialState,calculate,PERIODS,MAX_CENTS} from './model.js';
+import {initialState,calculate,PERIODS,MAX_CENTS} from './model.js?v=20270101-inr';
 export const STAFF_KEY='payledger.staff.v1';
 export const ROLES=['Engineering','Operations','Finance','Support'];
 const period=p=>{if(!PERIODS.some(x=>x.id===p))throw Error('Choose a sample pay period.');return p};

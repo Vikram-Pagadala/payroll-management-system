@@ -1,5 +1,5 @@
-import {STAFF_KEY,initialStaff,loadStaff,ROLES,addStaff,editStaff,addShift,removeShift,requestLeave,decideLeave,preview} from './staff-model.mjs';
-import {money,parseCents,PERIODS} from './model.js';
+import {STAFF_KEY,initialStaff,loadStaff,ROLES,addStaff,editStaff,addShift,removeShift,requestLeave,decideLeave,preview} from './staff-model.mjs?v=20270101-inr';
+import {money,parseCents,PERIODS} from './model.js?v=20270101-inr';
 const $=id=>document.getElementById(id);
 let s,storageOK=true;
 try{s=loadStaff(localStorage.getItem(STAFF_KEY));}catch{s=initialStaff();storageOK=false}

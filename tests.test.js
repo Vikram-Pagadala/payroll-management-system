@@ -78,7 +78,7 @@ test("static entry references local files and contains core UI controls",()=>{
   const js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const ids=[...js.matchAll(/\$\("([\w-]+)"\)/g)].map(match=>match[1]);
   for (const id of new Set(ids)) assert.ok(html.includes(`id="${id}"`),`Missing DOM target ${id}`);
-  assert.match(html, /type="module" src="app\.js\?v=20261231-motion(?:-runstatus)?"/);
+  assert.match(html, /type="module" src="app\.js\?v=20261231-motion(?:-runstatus(?:-inr)?)?"/);
   assert.match(html, /href="styles\.css\?v=20261227-r2"/);
   assert.match(html,/No real tax calculations/);
 });
@@ -124,7 +124,7 @@ test("entry module executes and wires core demo actions through a simulated DOM"
     assert.match($("form-error").textContent,/non-negative/);
     $("base").value="5000.10"; $("edit-form").emit("submit");
     assert.equal($("edit-dialog").open,false);
-    assert.match($("ledger").innerHTML,/\$5,000.10/);
+    assert.match($("ledger").innerHTML,/₹5,000.10/);
     click("workflow",{action:"review"});
     assert.match($("run-badge").innerHTML,/Reviewed/);
     assert.equal(($("workflow").innerHTML.match(/class="step done"/g)||[]).length,1);
@@ -162,11 +162,12 @@ test("entry module executes and wires core demo actions through a simulated DOM"
     assert.equal(downloaded.download,"sample-payroll-2027-01.csv");
     const downloadedCSV=await (await fetch(downloaded.href)).text();
     assert.match(downloadedCSV,/demo_employee_id/);
+    assert.match(downloadedCSV,/gross_inr_paise,sample_percentage_inr_paise,sample_fixed_inr_paise,deduction_inr_paise,net_inr_paise/);
     assert.match(downloadedCSV,/Avery Example/);
     URL.revokeObjectURL(downloaded.href);
     $("reset").emit("click");
     assert.equal($("period").value,"2026-12");
-    assert.match($("ledger").innerHTML,/\$4,800.00/);
+    assert.match($("ledger").innerHTML,/₹4,800.00/);
     assert.deepEqual(loadState(persisted),initialState());
   } finally {
     for(const [key,descriptor] of Object.entries(originals)) {

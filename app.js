@@ -1,4 +1,4 @@
-import { STORAGE_KEY, PERIODS, COMPONENTS, initialState, loadState, getRun, changePeriod, updateEmployee, transition, calculate, totals, money, parseCents, departmentTotals, compareRuns, demoStatement, exportRegister, runEvents } from "./model.js";
+import { STORAGE_KEY, PERIODS, COMPONENTS, initialState, loadState, getRun, changePeriod, updateEmployee, transition, calculate, totals, money, parseCents, departmentTotals, compareRuns, demoStatement, exportRegister, runEvents } from "./model.js?v=20270101-inr";
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
@@ -127,7 +127,7 @@ function renderAudit() {
 }
 function downloadRegister() {
   const run=getRun(state);
-  const file=new Blob([exportRegister(run)],{type:"text/csv;charset=utf-8"});
+  const file=new Blob([exportRegister(run,{inrHeaders:true})],{type:"text/csv;charset=utf-8"});
   const link=document.createElement("a");
   const url=URL.createObjectURL(file);
   link.href=url; link.download="sample-payroll-"+run.period+".csv";
@@ -135,7 +135,7 @@ function downloadRegister() {
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast("Downloaded synthetic register in integer cents.");
+  toast("Downloaded synthetic register in integer INR paise.");
 }
 function render() {
   if (activeView === "overview") renderOverview();
