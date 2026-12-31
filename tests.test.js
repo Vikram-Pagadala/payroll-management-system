@@ -78,7 +78,8 @@ test("static entry references local files and contains core UI controls",()=>{
   const js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const ids=[...js.matchAll(/\$\("([\w-]+)"\)/g)].map(match=>match[1]);
   for (const id of new Set(ids)) assert.ok(html.includes(`id="${id}"`),`Missing DOM target ${id}`);
-  assert.match(html, /type="module" src="app\.js\?v=20261231-motion(?:-runstatus(?:-inr)?)?"/);
+  assert.match(html, /type="module" src="app\.js\?v=20270101-reports"/);
+  assert.match(html, /src="\.\/report-kit\.js\?v=20270101-reports"/);
   assert.match(html, /href="styles\.css\?v=20261227-r2"/);
   assert.match(html,/No real tax calculations/);
 });
