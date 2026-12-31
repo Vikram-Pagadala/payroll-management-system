@@ -218,7 +218,7 @@ test('walkthrough routes and highlights a real control, progresses, skips and re
  const {readFileSync:read}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const module={exports:{}};runInNewContext(read('./tour.js','utf8'),{module});
  const {config,init}=module.exports,html=read('./index.html','utf8');
- assert.ok(config.steps.length>=10);assert.ok(html.includes('src="./tour.js?v=20261229-staff"'));
+ assert.ok(config.steps.length>=10);assert.ok(html.includes('src="./tour.js?v=20261229-staff-inr"'));
  assert.ok(config.steps.every(step=>step[3]&&step[1].includes('Click')||step[3]&&step[1].includes('highlighted')));
  const store=new Map(),win={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},location:{},requestAnimationFrame(fn){fn();return 1},cancelAnimationFrame(){},getComputedStyle(){return {visibility:'visible',display:'block'}},addEventListener(){},innerHeight:800,innerWidth:390};
  function build(){
